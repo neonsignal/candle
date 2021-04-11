@@ -12,7 +12,7 @@ import kotlin.coroutines.CoroutineContext
 abstract class BaseRepository {
 
     fun <T> safeApiCall(
-        coroutineContext: CoroutineContext = Dispatchers.Default,
+        coroutineContext: CoroutineContext = Dispatchers.IO,
         apiCall: suspend () -> T
     ): Flow<Resource<T>> = flow {
         emit(Resource.Loading<T>())
@@ -20,11 +20,27 @@ abstract class BaseRepository {
         runCatching {
             emit(Resource.Success(apiCall.invoke()))
         }.onFailure {
-            when (it) {
-                is IOException -> emit(Resource.Error<T>(it.message))
-                is HttpException -> emit(Resource.Error<T>(it.message(), it.code()))
-                else -> emit(Resource.Error<T>())
-            }
+            emit(parseError<T>(it))
         }
     }.flowOn(coroutineContext)
+
+    suspend fun <T> safeApiCallSync(apiCall: suspend () -> T): Resource<T> {
+        var result: Resource<T> = Resource.Error()
+
+        runCatching {
+            result = Resource.Success(apiCall.invoke())
+        }.onFailure {
+            result = parseError(it)
+        }
+
+        return result
+    }
+
+    private fun <T> parseError(throwable: Throwable): Resource<T> {
+        return when (throwable) {
+            is IOException -> Resource.Error(throwable.message)
+            is HttpException -> Resource.Error(throwable.message(), throwable.code())
+            else -> Resource.Error()
+        }
+    }
 }

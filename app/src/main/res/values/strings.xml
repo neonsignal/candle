@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">Candelabra</string>
+    
+    <string name="quote_change_pos">+%1$.2f</string>
+    <string name="quote_change_neg">%1$.2f</string>
+
+    <string name="quote_change_percent_pos">+%1$.2f%%</string>
+    <string name="quote_change_percent_neg">%1$.2f%%</string>
 </resources>

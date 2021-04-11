@@ -75,19 +75,19 @@ data class QuoteResult(
     val fiftyTwoWeekHigh: Double,
 
     @Json(name = "dividendDate")
-    val dividendDate: Int,
+    val dividendDate: Int?,
 
     @Json(name = "earningsTimestamp")
-    val earningsTimestamp: Int,
+    val earningsTimestamp: Int?,
 
     @Json(name = "earningsTimestampStart")
-    val earningsTimestampStart: Int,
+    val earningsTimestampStart: Int?,
 
     @Json(name = "earningsTimestampEnd")
-    val earningsTimestampEnd: Int,
+    val earningsTimestampEnd: Int?,
 
     @Json(name = "trailingAnnualDividendRate")
-    val trailingAnnualDividendRate: Double,
+    val trailingAnnualDividendRate: Double?,
 
     @Json(name = "fiftyDayAverage")
     val fiftyDayAverage: Double,

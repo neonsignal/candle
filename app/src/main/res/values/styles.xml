@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Widget.Quote.Base" parent="Widget.MaterialComponents.TextView"/>
+
+    <style name="Widget.Quote.Title" parent="Widget.Quote.Base">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="Widget.Quote.Subtitle" parent="Widget.Quote.Base">
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="Widget.Quote.Change" parent="Widget.Quote.Base">
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="Widget.Quote.Price" parent="Widget.Quote.Base">
+        <item name="android:textSize">15sp</item>
+    </style>
+
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <dimen name="quote_overview_card_height">135dp</dimen>
+    <dimen name="quote_overview_card_margin_horizontal">12dp</dimen>
+    <dimen name="quote_overview_card_margin_vertical">8dp</dimen>
+    <dimen name="quote_overview_card_elevation">8dp</dimen>
+    <dimen name="quote_overview_card_radius">16dp</dimen>
+    <dimen name="quote_overview_card_padding">8dp</dimen>
+
+</resources>

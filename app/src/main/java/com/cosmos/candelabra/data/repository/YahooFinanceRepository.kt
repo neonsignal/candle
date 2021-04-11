@@ -25,6 +25,11 @@ class YahooFinanceRepository @Inject constructor(
         return safeApiCall { yahooFinanceApi.getQuotes(symbolsQuery) }
     }
 
+    suspend fun getQuotesSync(symbols: List<String>): Resource<Quotes> {
+        val symbolsQuery = symbols.joinToString(",")
+        return safeApiCallSync { yahooFinanceApi.getQuotes(symbolsQuery) }
+    }
+
     fun getChart(symbol: String, chartPeriod: ChartPeriod): Flow<Resource<Charts>> {
         return safeApiCall {
             yahooFinanceApi.getChart(symbol, chartPeriod.range, chartPeriod.interval)
