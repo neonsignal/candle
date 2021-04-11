@@ -11,6 +11,7 @@
     </data>
 
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/layout_root"
         android:layout_width="match_parent"
         android:layout_height="@dimen/quote_overview_card_height"
         android:layout_marginHorizontal="@dimen/quote_overview_card_margin_horizontal"
@@ -18,6 +19,13 @@
         app:cardElevation="@dimen/quote_overview_card_elevation"
         app:cardCornerRadius="@dimen/quote_overview_card_radius"
         tools:layout_width="110dp">
+
+        <ImageView
+            android:id="@+id/background"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            tools:src="@drawable/quote_card_background"/>
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -46,31 +54,37 @@
                 android:text="@{quote.name}"
                 tools:text="Apple Inc."/>
 
-            <TextView
+            <com.robinhood.ticker.TickerView
                 android:id="@+id/price"
                 style="@style/Widget.Quote.Price"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
+                android:gravity="end"
                 tools:text="$132.99"/>
 
-            <TextView
+            <com.robinhood.ticker.TickerView
                 android:id="@+id/change_percent"
                 style="@style/Widget.Quote.Change"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintBottom_toTopOf="@id/price"
+                android:gravity="end"
                 tools:text="+2.02%"/>
 
-            <TextView
+            <com.robinhood.ticker.TickerView
                 android:id="@+id/change"
                 style="@style/Widget.Quote.Change"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintBottom_toTopOf="@id/change_percent"
+                android:gravity="end"
                 tools:text="+2.63"/>
 
         </androidx.constraintlayout.widget.ConstraintLayout>

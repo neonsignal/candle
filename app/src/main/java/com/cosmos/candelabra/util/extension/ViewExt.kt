@@ -1,37 +1,39 @@
 package com.cosmos.candelabra.util.extension
 
-import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.cosmos.candelabra.R
+import com.robinhood.ticker.TickerView
 
-fun TextView.formatChange(change: Double) {
+fun TickerView.formatChange(change: Double) {
     when {
         change > 0 -> {
             text = context.getString(R.string.quote_change_pos, change)
-            setTextColor(ContextCompat.getColor(context, R.color.change_positive))
+            textColor = ContextCompat.getColor(context, R.color.change_positive)
         }
         change < 0 -> {
             text = context.getString(R.string.quote_change_neg, change)
-            setTextColor(ContextCompat.getColor(context, R.color.change_negative))
+            textColor = ContextCompat.getColor(context, R.color.change_negative)
         }
         else -> {
-            text = change.toString()
+            text = context.getString(R.string.quote_change_neg, change)
+            textColor = ContextCompat.getColor(context, R.color.white)
         }
     }
 }
 
-fun TextView.formatChangePercent(changePercent: Double) {
+fun TickerView.formatChangePercent(changePercent: Double) {
     when {
         changePercent > 0 -> {
             text = context.getString(R.string.quote_change_percent_pos, changePercent)
-            setTextColor(ContextCompat.getColor(context, R.color.change_positive))
+            textColor = ContextCompat.getColor(context, R.color.change_positive)
         }
         changePercent < 0 -> {
             text = context.getString(R.string.quote_change_percent_neg, changePercent)
-            setTextColor(ContextCompat.getColor(context, R.color.change_negative))
+            textColor = ContextCompat.getColor(context, R.color.change_negative)
         }
         else -> {
-            text = changePercent.toString()
+            text = context.getString(R.string.quote_change_percent_neg, changePercent)
+            textColor = ContextCompat.getColor(context, R.color.white)
         }
     }
 }

@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.GridLayoutManager
+import com.cosmos.candelabra.R
 import com.cosmos.candelabra.data.model.Resource
 import com.cosmos.candelabra.databinding.FragmentOverviewBinding
 import com.cosmos.candelabra.ui.base.BaseFragment
@@ -32,8 +33,13 @@ class OverviewFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        initToolbar()
         initRecyclerView()
         bindViewModel()
+    }
+
+    private fun initToolbar() {
+        binding.includeAppbar.toolbar.title = getString(R.string.overview_fragment_title)
     }
 
     private fun initRecyclerView() {
@@ -63,6 +69,11 @@ class OverviewFragment : BaseFragment() {
                 }
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        viewModel.stopFetchingQuotes()
     }
 
     override fun onDestroyView() {

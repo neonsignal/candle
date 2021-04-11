@@ -65,6 +65,10 @@ dependencies {
     kapt "com.squareup.moshi:moshi-kotlin-codegen:$moshi"
     implementation "com.squareup.moshi:moshi-adapters:$moshi"
 
+    implementation "io.coil-kt:coil:$coil"
+
+    implementation "com.robinhood.ticker:ticker:$ticker"
+
     testImplementation "junit:junit:$jUnit"
 
     androidTestImplementation "androidx.test:runner:$testRunner"

@@ -5,11 +5,16 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import coil.load
+import coil.size.Scale
+import coil.transform.BlurTransformation
+import com.cosmos.candelabra.R
 import com.cosmos.candelabra.data.model.db.Quote
 import com.cosmos.candelabra.databinding.ItemQuoteOverviewBinding
 import com.cosmos.candelabra.util.CurrencyUtil
 import com.cosmos.candelabra.util.extension.formatChange
 import com.cosmos.candelabra.util.extension.formatChangePercent
+import com.robinhood.ticker.TickerUtils
 
 class OverviewAdapter : ListAdapter<Quote, OverviewAdapter.ViewHolder>(QUOTE_COMPARATOR) {
 
@@ -47,6 +52,16 @@ class OverviewAdapter : ListAdapter<Quote, OverviewAdapter.ViewHolder>(QUOTE_COM
         private val binding: ItemQuoteOverviewBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
+        init {
+            binding.background.load(R.drawable.quote_card_background) {
+                scale(Scale.FILL)
+                transformations(BlurTransformation(binding.background.context, 25F, 4F))
+            }
+            binding.price.setCharacterLists(TickerUtils.provideNumberList())
+            binding.change.setCharacterLists(TickerUtils.provideNumberList())
+            binding.changePercent.setCharacterLists(TickerUtils.provideNumberList())
+        }
+
         fun bind(quote: Quote) {
             binding.quote = quote
 
@@ -68,6 +83,10 @@ class OverviewAdapter : ListAdapter<Quote, OverviewAdapter.ViewHolder>(QUOTE_COM
 
             override fun areContentsTheSame(oldItem: Quote, newItem: Quote): Boolean {
                 return oldItem == newItem
+            }
+
+            override fun getChangePayload(oldItem: Quote, newItem: Quote): Any {
+                return newItem
             }
         }
     }

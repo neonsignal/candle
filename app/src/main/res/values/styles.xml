@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Widget.Quote.Base" parent="Widget.MaterialComponents.TextView"/>
+    <style name="Widget.Quote.Base" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textColor">@color/white</item>
+    </style>
 
     <style name="Widget.Quote.Title" parent="Widget.Quote.Base">
         <item name="android:textStyle">bold</item>
@@ -19,6 +21,23 @@
 
     <style name="Widget.Quote.Price" parent="Widget.Quote.Base">
         <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="Widget.Toolbar.Main" parent="Widget.MaterialComponents.Toolbar.Primary">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.App.Toolbar</item>
+        <item name="titleTextAppearance">@style/TextAppearance.Toolbar.Title</item>
+        <item name="elevation">0dp</item>
+        <item name="titleCentered">true</item>
+    </style>
+
+    <style name="ThemeOverlay.App.Toolbar" parent="">
+        <item name="colorPrimary">@color/background</item>
+        <item name="colorPrimaryVariant">@color/teal_200</item>
+        <item name="colorOnPrimary">@color/text_color</item>
+    </style>
+
+    <style name="TextAppearance.Toolbar.Title" parent="TextAppearance.MaterialComponents.Headline5">
+        <item name="android:textStyle">bold</item>
     </style>
 
 </resources>

@@ -6,4 +6,6 @@
 
     <string name="quote_change_percent_pos">+%1$.2f%%</string>
     <string name="quote_change_percent_neg">%1$.2f%%</string>
+
+    <string name="overview_fragment_title">Overview</string>
 </resources>

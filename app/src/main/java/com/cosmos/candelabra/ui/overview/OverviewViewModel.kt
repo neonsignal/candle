@@ -60,7 +60,8 @@ class OverviewViewModel @Inject constructor(
                         updateQuotes(data)
 
                         // Check if at least one quote is tradeable (i.e. market is open)
-                        tradeable = quotesResult.find { it.tradeable } != null
+                        // TODO: Replace with enum value
+                        tradeable = quotesResult.find { it.marketState == "REGULAR" } != null
                     }
                     is Resource.Loading -> _quotes.postValue(Resource.Loading())
                     is Resource.Error -> {
