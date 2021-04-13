@@ -5,12 +5,16 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import com.cosmos.candelabra.R
 import com.cosmos.candelabra.data.model.Resource
+import com.cosmos.candelabra.data.model.db.Quote
 import com.cosmos.candelabra.databinding.FragmentOverviewBinding
 import com.cosmos.candelabra.ui.base.BaseFragment
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collect
 
 @AndroidEntryPoint
 class OverviewFragment : BaseFragment() {
@@ -19,6 +23,8 @@ class OverviewFragment : BaseFragment() {
     private val binding get() = _binding!!
 
     private val viewModel: OverviewViewModel by viewModels()
+
+    private var fetchJob: Job? = null
 
     private lateinit var overviewAdapter: OverviewAdapter
 
@@ -53,27 +59,32 @@ class OverviewFragment : BaseFragment() {
     private fun bindViewModel() {
         viewModel.userQuotes.observe(viewLifecycleOwner) {
             overviewAdapter.submitList(it) {
-                viewModel.fetchQuotesInRealTime(it)
-            }
-        }
-        viewModel.quotes.observe(viewLifecycleOwner) {
-            when (it) {
-                is Resource.Error -> {
-                    // TODO
-                }
-                is Resource.Loading -> {
-                    // TODO
-                }
-                is Resource.Success -> {
-                    overviewAdapter.updateList(it.data!!)
-                }
+                fetchQuotesInRealTime(it)
             }
         }
     }
 
-    override fun onStop() {
-        super.onStop()
-        viewModel.stopFetchingQuotes()
+    private fun fetchQuotesInRealTime(quotes: List<Quote>) {
+        fetchJob?.cancel()
+        fetchJob = viewLifecycleOwner.lifecycleScope.launchWhenStarted {
+            viewModel.fetchQuotesInRealTime(quotes).collect {
+                updateQuotes(it)
+            }
+        }
+    }
+
+    private fun updateQuotes(quotes: Resource<List<Quote>>) {
+        when (quotes) {
+            is Resource.Error -> {
+                // TODO
+            }
+            is Resource.Loading -> {
+                // TODO
+            }
+            is Resource.Success -> {
+                overviewAdapter.updateList(quotes.data!!)
+            }
+        }
     }
 
     override fun onDestroyView() {

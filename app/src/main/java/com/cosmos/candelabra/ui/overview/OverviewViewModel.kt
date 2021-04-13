@@ -1,7 +1,6 @@
 package com.cosmos.candelabra.ui.overview
 
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
@@ -12,12 +11,14 @@ import com.cosmos.candelabra.data.model.db.Quote
 import com.cosmos.candelabra.data.repository.YahooFinanceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.coroutines.CoroutineContext
 
 @HiltViewModel
 class OverviewViewModel @Inject constructor(
@@ -25,70 +26,69 @@ class OverviewViewModel @Inject constructor(
     private val yahooFinanceRepository: YahooFinanceRepository
 ) : ViewModel() {
 
-    private val coroutineContext = viewModelScope.coroutineContext + Dispatchers.IO
-
-    private var fetchJob: Job? = null
+    private val _coroutineContext = viewModelScope.coroutineContext + Dispatchers.IO
 
     val userQuotes: LiveData<List<Quote>> = stockDatabase
         .quoteDao()
         .getAllQuotes()
         .distinctUntilChangedBy { it.size } // Send updates only when a quote is added or removed
-        .asLiveData(coroutineContext)
+        .asLiveData(_coroutineContext)
 
-    private val _quotes: MutableLiveData<Resource<List<Quote>>> = MutableLiveData()
-    val quotes: LiveData<Resource<List<Quote>>> get() = _quotes
-
-    fun fetchQuotesInRealTime(quotes: List<Quote>, interval: Long = DEFAULT_INTERVAL) {
-        fetchJob?.cancel()
-
+    fun fetchQuotesInRealTime(
+        quotes: List<Quote>,
+        interval: Long = DEFAULT_INTERVAL,
+        coroutineContext: CoroutineContext = Dispatchers.IO
+    ): Flow<Resource<List<Quote>>> = flow {
         val symbols = quotes.map { it.symbol }
 
         if (symbols.isEmpty()) {
-            _quotes.postValue(Resource.Success(emptyList()))
+            emit(Resource.Success<List<Quote>>(emptyList()))
+            return@flow
         }
 
-        fetchJob = viewModelScope.launch(coroutineContext) {
-            do {
-                var tradeable = false
-                val result = yahooFinanceRepository.getQuotesSync(symbols)
+        do {
+            var tradeable = false
+            val result = yahooFinanceRepository.getQuotesSync(symbols)
 
-                when (result) {
-                    is Resource.Success -> {
-                        val quotesResult = result.data!!.quoteResponse.result
-                        val data = QuoteMapper.dataToEntities(quotesResult)
+            when (result) {
+                is Resource.Success -> {
+                    val quotesResult = result.data!!.quoteResponse.result
+                    val data = QuoteMapper.dataToEntities(quotesResult)
 
+                    viewModelScope.launch(_coroutineContext) {
                         updateQuotes(data)
+                    }
 
-                        // Check if at least one quote is tradeable (i.e. market is open)
-                        // TODO: Replace with enum value
-                        tradeable = quotesResult.find { it.marketState == "REGULAR" } != null
-                    }
-                    is Resource.Loading -> _quotes.postValue(Resource.Loading())
-                    is Resource.Error -> {
-                        _quotes.postValue(Resource.Error(result.message, result.code))
-                    }
+                    emit(Resource.Success(data))
+
+                    // Check if at least one quote is tradeable (i.e. market is open)
+                    // TODO: Replace with enum value
+                    tradeable = quotesResult.find { it.marketState == "REGULAR" } != null
                 }
+                is Resource.Loading -> emit(Resource.Loading<List<Quote>>())
+                is Resource.Error -> {
+                    emit(Resource.Error<List<Quote>>(result.message, result.code))
+                }
+            }
 
-                delay(interval)
-            } while (isActive && result is Resource.Success && tradeable)
-        }
-    }
+            delay(interval)
+        } while (result is Resource.Success && tradeable)
+    }.flowOn(coroutineContext)
 
-    fun restartFetchingQuotes(interval: Long = DEFAULT_INTERVAL) {
+    fun fetchQuotesInRealTime(
+        interval: Long = DEFAULT_INTERVAL,
+        coroutinesContext: CoroutineContext = Dispatchers.IO
+    ): Flow<Resource<List<Quote>>> {
         userQuotes.value?.let { quotes ->
-            fetchQuotesInRealTime(quotes, interval)
+            return fetchQuotesInRealTime(quotes, interval, coroutinesContext)
         }
-    }
-
-    fun stopFetchingQuotes() {
-        fetchJob?.cancel()
+        return flow { emit(Resource.Error()) }
     }
 
     private suspend fun updateQuotes(quotes: List<Quote>) {
         quotes.forEach {
             stockDatabase.quoteDao().update(it)
         }
-        _quotes.postValue(Resource.Success(quotes))
     }
 
     companion object {
