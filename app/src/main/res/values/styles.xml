@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!-- Overview -->
+
     <style name="Widget.Quote.Base" parent="Widget.MaterialComponents.TextView">
         <item name="android:textColor">@color/white</item>
     </style>
@@ -23,6 +25,25 @@
         <item name="android:textSize">15sp</item>
     </style>
 
+    <!-- Watchlist -->
+
+    <style name="Widget.Quote.Watchlist.Base" parent="Widget.Quote.Base"/>
+
+    <style name="Widget.Quote.Watchlist.Title" parent="Widget.Quote.Title"/>
+
+    <style name="Widget.Quote.Watchlist.Subtitle" parent="Widget.Quote.Subtitle">
+        <item name="android:textColor">@color/white_65</item>
+    </style>
+
+    <style name="Widget.Quote.Watchlist.Price" parent="Widget.Quote.Price"/>
+
+    <style name="Widget.Quote.Watchlist.Change" parent="Widget.Quote.Change"/>
+
+    <style name="Widget.Quote.Watchlist.Close" parent="Widget.Quote.Watchlist.Base">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/white_65</item>
+    </style>
+
     <style name="Widget.Toolbar.Main" parent="Widget.MaterialComponents.Toolbar.Primary">
         <item name="materialThemeOverlay">@style/ThemeOverlay.App.Toolbar</item>
         <item name="titleTextAppearance">@style/TextAppearance.Toolbar.Title</item>
@@ -38,6 +59,11 @@
 
     <style name="TextAppearance.Toolbar.Title" parent="TextAppearance.MaterialComponents.Headline5">
         <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.Card.Base" parent="Widget.MaterialComponents.CardView">
+        <item name="cardElevation">@dimen/card_elevation</item>
+        <item name="cardCornerRadius">@dimen/card_radius</item>
     </style>
 
 </resources>

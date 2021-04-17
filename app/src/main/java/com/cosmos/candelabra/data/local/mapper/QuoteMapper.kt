@@ -12,6 +12,7 @@ object QuoteMapper {
                 shortName,
                 currency,
                 regularMarketPrice,
+                regularMarketPreviousClose,
                 regularMarketChange,
                 regularMarketChangePercent
             )

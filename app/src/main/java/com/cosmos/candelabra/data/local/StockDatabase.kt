@@ -17,10 +17,10 @@ abstract class StockDatabase : RoomDatabase() {
     companion object {
         suspend fun prepopulateQuoteTable(quoteDao: QuoteDao) {
             quoteDao.insert(
-                Quote("AAPL", "Apple Inc.", "USD", 0.0, 0.0, 0.0),
-                Quote("GOOG", "Alphabet Inc.", "USD", 0.0, 0.0, 0.0),
-                Quote("TSLA", "Tesla, Inc.", "USD", 0.0, 0.0, 0.0),
-                Quote("MSFT", "Microsoft Corporation", "USD", 0.0, 0.0, 0.0)
+                Quote("AAPL", "Apple Inc.", "USD", 0.0, 0.0, 0.0, 0.0),
+                Quote("GOOG", "Alphabet Inc.", "USD", 0.0, 0.0, 0.0, 0.0),
+                Quote("TSLA", "Tesla, Inc.", "USD", 0.0, 0.0, 0.0, 0.0),
+                Quote("MSFT", "Microsoft Corporation", "USD", 0.0, 0.0, 0.0, 0.0)
             )
         }
     }

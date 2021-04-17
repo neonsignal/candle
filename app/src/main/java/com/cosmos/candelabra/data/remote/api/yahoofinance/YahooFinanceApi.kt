@@ -14,7 +14,7 @@ interface YahooFinanceApi {
     @GET("/v7/finance/quote")
     suspend fun getQuotes(@Query("symbols") symbols: String): Quotes
 
-    @GET("/v8/finance/chart/{symbol}")
+    @GET("/v8/finance/chart/{symbols}")
     suspend fun getChart(
         @Path("symbols") symbols: String,
         @Query("range") range: Range,

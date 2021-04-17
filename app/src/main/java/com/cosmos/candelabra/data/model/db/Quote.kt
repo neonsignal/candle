@@ -19,6 +19,9 @@ data class Quote(
     @ColumnInfo(name = "price")
     val price: Double,
 
+    @ColumnInfo(name = "previousClose")
+    val previousClose: Double,
+
     @ColumnInfo(name = "change")
     val change: Double,
 

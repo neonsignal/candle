@@ -1,7 +1,7 @@
 package com.cosmos.candelabra.data.model
 
 enum class ChartPeriod(val range: Range, val interval: Interval) {
-    DAY_1(Range.DAY_1, Interval.MINUTE_2), DAY_5(Range.DAY_5, Interval.MINUTE_15),
+    DAY_1(Range.DAY_1, Interval.MINUTE_15), DAY_5(Range.DAY_5, Interval.MINUTE_15),
 
     MONTH_1(Range.MONTH_1, Interval.HOUR), MONTH_6(Range.MONTH_6, Interval.DAY_1),
 
