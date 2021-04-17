@@ -5,18 +5,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.cosmos.candelabra.data.local.StockDatabase
-import com.cosmos.candelabra.data.local.mapper.QuoteMapper
 import com.cosmos.candelabra.data.model.Resource
 import com.cosmos.candelabra.data.model.db.Quote
 import com.cosmos.candelabra.data.repository.YahooFinanceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.coroutines.CoroutineContext
 
@@ -38,42 +34,13 @@ class OverviewViewModel @Inject constructor(
         quotes: List<Quote>,
         interval: Long = DEFAULT_INTERVAL,
         coroutineContext: CoroutineContext = Dispatchers.IO
-    ): Flow<Resource<List<Quote>>> = flow {
-        val symbols = quotes.map { it.symbol }
-
-        if (symbols.isEmpty()) {
-            emit(Resource.Success<List<Quote>>(emptyList()))
-            return@flow
-        }
-
-        do {
-            var tradeable = false
-            val result = yahooFinanceRepository.getQuotesSync(symbols)
-
-            when (result) {
-                is Resource.Success -> {
-                    val quotesResult = result.data!!.quoteResponse.result
-                    val data = QuoteMapper.dataToEntities(quotesResult)
-
-                    viewModelScope.launch(_coroutineContext) {
-                        updateQuotes(data)
-                    }
-
-                    emit(Resource.Success(data))
-
-                    // Check if at least one quote is tradeable (i.e. market is open)
-                    // TODO: Replace with enum value
-                    tradeable = quotesResult.find { it.marketState == "REGULAR" } != null
-                }
-                is Resource.Loading -> emit(Resource.Loading<List<Quote>>())
-                is Resource.Error -> {
-                    emit(Resource.Error<List<Quote>>(result.message, result.code))
-                }
-            }
-
-            delay(interval)
-        } while (result is Resource.Success && tradeable)
-    }.flowOn(coroutineContext)
+    ): Flow<Resource<List<Quote>>> {
+        return yahooFinanceRepository.getQuotesInRealTime(
+            quotes,
+            interval,
+            coroutineContext = coroutineContext
+        )
+    }
 
     fun fetchQuotesInRealTime(
         interval: Long = DEFAULT_INTERVAL,

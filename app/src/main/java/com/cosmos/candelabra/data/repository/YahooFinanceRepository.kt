@@ -48,6 +48,51 @@ class YahooFinanceRepository @Inject constructor(
         return safeApiCallSync { yahooFinanceApi.getQuotes(symbolsQuery) }
     }
 
+    fun getQuotesInRealTime(
+        quotes: List<Quote>,
+        interval: Long,
+        externalScope: CoroutineScope = GlobalScope,
+        coroutineContext: CoroutineContext = Dispatchers.IO
+    ): Flow<Resource<List<Quote>>> = flow {
+        val symbols = quotes.map { it.symbol }
+
+        if (symbols.isEmpty()) {
+            emit(Resource.Success<List<Quote>>(emptyList()))
+            return@flow
+        }
+
+        do {
+            var tradeable = false
+            val result = getQuotesSync(symbols)
+
+            when (result) {
+                is Resource.Success -> {
+                    val quotesResult = result.data!!.quoteResponse.result
+                    val data = QuoteMapper.dataToEntities(quotesResult)
+
+                    externalScope.launch(coroutineContext) {
+                        data.forEach {
+                            stockDatabase.quoteDao().update(it)
+                        }
+                    }
+
+                    emit(Resource.Success(data))
+
+                    // Check if at least one quote is tradeable (i.e. market is open)
+                    tradeable = quotesResult.find {
+                        it.marketState == MarketState.REGULAR.value
+                    } != null
+                }
+                is Resource.Loading -> emit(Resource.Loading<List<Quote>>())
+                is Resource.Error -> {
+                    emit(Resource.Error<List<Quote>>(result.message, result.code))
+                }
+            }
+
+            delay(interval)
+        } while (result is Resource.Success && tradeable)
+    }.flowOn(coroutineContext)
+
     fun getChart(symbol: String, chartPeriod: ChartPeriod): Flow<Resource<Charts>> {
         return safeApiCall {
             yahooFinanceApi.getChart(symbol, chartPeriod.range, chartPeriod.interval)
