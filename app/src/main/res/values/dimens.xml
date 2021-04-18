@@ -4,10 +4,12 @@
     <dimen name="card_elevation">8dp</dimen>
     <dimen name="card_radius">16dp</dimen>
 
+    <dimen name="fab_elevation">6dp</dimen>
+    <dimen name="fab_margin">16dp</dimen>
+
     <dimen name="quote_overview_card_height">135dp</dimen>
     <dimen name="quote_overview_card_margin_horizontal">12dp</dimen>
     <dimen name="quote_overview_card_margin_vertical">8dp</dimen>
-    <dimen name="quote_overview_card_elevation">8dp</dimen>
     <dimen name="quote_overview_card_radius">16dp</dimen>
     <dimen name="quote_overview_card_padding">8dp</dimen>
 
@@ -17,4 +19,12 @@
     <dimen name="quote_watchlist_card_padding">16dp</dimen>
     <dimen name="quote_watchlist_chart_width">150dp</dimen>
 
+    <dimen name="search_quote_margin_horizontal">12dp</dimen>
+    <dimen name="search_quote_margin_vertical">8dp</dimen>
+    <dimen name="search_quote_padding">16dp</dimen>
+    <dimen name="search_quote_padding_end">4dp</dimen>
+
+    <dimen name="search_bar_margin_vertical">8dp</dimen>
+    <dimen name="search_bar_radius">8dp</dimen>
+    <dimen name="search_bar_action_margin">12dp</dimen>
 </resources>

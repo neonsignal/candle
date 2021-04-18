@@ -10,4 +10,10 @@
     <string name="overview_fragment_title">Overview</string>
     <string name="watchlist_fragment_title">Watchlist</string>
     <string name="preferences_fragment_title">Preferences</string>
+
+    <string name="quote_type_equity">Equity</string>
+    <string name="quote_type_etf">ETF</string>
+    <string name="quote_type_currency">Currency</string>
+
+    <string name="search_hint">Search</string>
 </resources>

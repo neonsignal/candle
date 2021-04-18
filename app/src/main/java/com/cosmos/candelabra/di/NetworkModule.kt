@@ -2,6 +2,7 @@ package com.cosmos.candelabra.di
 
 import com.cosmos.candelabra.data.remote.api.yahoofinance.ChartPeriodConverterFactory
 import com.cosmos.candelabra.data.remote.api.yahoofinance.YahooFinanceApi
+import com.cosmos.candelabra.data.remote.api.yimg.YimgApi
 import com.squareup.moshi.Moshi
 import dagger.Module
 import dagger.Provides
@@ -38,5 +39,16 @@ object NetworkModule {
             .client(okHttpClient)
             .build()
             .create(YahooFinanceApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideYimgApi(moshi: Moshi, okHttpClient: OkHttpClient): YimgApi {
+        return Retrofit.Builder()
+            .baseUrl(YimgApi.BASE_URL)
+            .addConverterFactory(MoshiConverterFactory.create(moshi))
+            .client(okHttpClient)
+            .build()
+            .create(YimgApi::class.java)
     }
 }

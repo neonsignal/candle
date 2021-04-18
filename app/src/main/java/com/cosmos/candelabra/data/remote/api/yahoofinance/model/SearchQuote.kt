@@ -9,7 +9,7 @@ data class SearchQuote(
     val exchange: String,
 
     @Json(name = "shortname")
-    val shortname: String,
+    val shortname: String?,
 
     @Json(name = "quoteType")
     val quoteType: String,
@@ -18,7 +18,7 @@ data class SearchQuote(
     val symbol: String,
 
     @Json(name = "longname")
-    val longname: String,
+    val longname: String?,
 
     @Json(name = "isYahooFinance")
     val isYahooFinance: Boolean

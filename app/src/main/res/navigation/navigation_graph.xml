@@ -17,4 +17,14 @@
         android:label="WatchlistFragment"
         tools:layout="@layout/fragment_watchlist"/>
 
+    <fragment
+        android:id="@+id/search"
+        android:name="com.cosmos.candelabra.ui.search.SearchFragment"
+        android:label="SearchFragment"
+        tools:layout="@layout/fragment_search"/>
+
+    <action
+        android:id="@+id/openSearch"
+        app:destination="@id/search"/>
+
 </navigation>

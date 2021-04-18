@@ -16,15 +16,14 @@
         android:layout_height="@dimen/quote_overview_card_height"
         android:layout_marginHorizontal="@dimen/quote_overview_card_margin_horizontal"
         android:layout_marginVertical="@dimen/quote_overview_card_margin_vertical"
-        app:cardElevation="@dimen/quote_overview_card_elevation"
-        app:cardCornerRadius="@dimen/quote_overview_card_radius"
         tools:layout_width="110dp">
 
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/background"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Card.Image.Background"
             tools:src="@drawable/quote_card_background"/>
 
         <androidx.constraintlayout.widget.ConstraintLayout
