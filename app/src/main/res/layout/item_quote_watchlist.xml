@@ -6,7 +6,7 @@
     <data>
         <variable
             name="chart"
-            type="com.cosmos.candelabra.data.model.Chart" />
+            type="com.cosmos.candelabra.data.model.ChartWithQuote" />
     </data>
 
     <com.google.android.material.card.MaterialCardView
@@ -36,7 +36,7 @@
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toTopOf="@id/name"
                 app:layout_constraintVertical_chainStyle="packed"
-                android:text="@{chart.symbol}"
+                android:text="@{chart.chart.symbol}"
                 tools:text="AAPL"/>
 
             <TextView

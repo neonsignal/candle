@@ -8,7 +8,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.cosmos.candelabra.R
-import com.cosmos.candelabra.data.model.Chart
+import com.cosmos.candelabra.data.model.ChartWithQuote
 import com.cosmos.candelabra.data.model.Resource
 import com.cosmos.candelabra.databinding.FragmentWatchlistBinding
 import com.cosmos.candelabra.ui.base.BaseFragment
@@ -64,7 +64,7 @@ class WatchlistFragment : BaseFragment() {
         }
     }
 
-    private fun fetchChartsInRealTime(charts: List<Chart>) {
+    private fun fetchChartsInRealTime(charts: List<ChartWithQuote>) {
         fetchJob?.cancel()
         fetchJob = viewLifecycleOwner.lifecycleScope.launchWhenStarted {
             viewModel.fetchChartsInRealTime(charts).collect {
@@ -73,7 +73,7 @@ class WatchlistFragment : BaseFragment() {
         }
     }
 
-    private fun updateCharts(charts: Resource<List<Chart>>) {
+    private fun updateCharts(charts: Resource<List<ChartWithQuote>>) {
         when (charts) {
             is Resource.Success -> {
                 watchlistAdapter.updateList(charts.data!!)

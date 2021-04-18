@@ -5,6 +5,7 @@ import com.cosmos.candelabra.data.local.mapper.ChartMapper
 import com.cosmos.candelabra.data.local.mapper.QuoteMapper
 import com.cosmos.candelabra.data.model.Chart
 import com.cosmos.candelabra.data.model.ChartPeriod
+import com.cosmos.candelabra.data.model.ChartWithQuote
 import com.cosmos.candelabra.data.model.MarketState
 import com.cosmos.candelabra.data.model.Resource
 import com.cosmos.candelabra.data.model.db.Quote
@@ -106,16 +107,16 @@ class YahooFinanceRepository @Inject constructor(
     }
 
     fun getChartsInRealTime(
-        charts: List<Chart>,
+        charts: List<ChartWithQuote>,
         chartPeriod: ChartPeriod,
         interval: Long,
         externalScope: CoroutineScope = GlobalScope,
         coroutineContext: CoroutineContext = Dispatchers.IO
-    ): Flow<Resource<List<Chart>>> = flow {
-        val symbols = charts.map { it.symbol }
+    ): Flow<Resource<List<ChartWithQuote>>> = flow {
+        val symbols = charts.map { it.chart.symbol }
 
         if (symbols.isEmpty()) {
-            emit(Resource.Success<List<Chart>>(emptyList()))
+            emit(Resource.Success<List<ChartWithQuote>>(emptyList()))
             return@flow
         }
 
@@ -127,11 +128,14 @@ class YahooFinanceRepository @Inject constructor(
 
             // Fetch chart data for each quote
             val chartsDataAsync = charts.map {
-                apiScope.async { getChartSync(it.symbol, chartPeriod) }
+                apiScope.async {
+                    val chart = getChartSync(it.chart.symbol, chartPeriod)
+                    mapChart(chart)
+                }
             }
 
             val quotesData = quotesDataAsync.await()
-            val chartsData = chartsDataAsync.awaitAll()
+            val chartsData = chartsDataAsync.awaitAll().filterNotNull()
 
             var hasFetchFailed = false
             var tradeable = false
@@ -165,7 +169,7 @@ class YahooFinanceRepository @Inject constructor(
                 }
                 else -> {
                     hasFetchFailed = true
-                    emit(Resource.Error<List<Chart>>())
+                    emit(Resource.Error<List<ChartWithQuote>>())
                 }
             }
 
@@ -173,15 +177,17 @@ class YahooFinanceRepository @Inject constructor(
         } while (!hasFetchFailed && tradeable)
     }.flowOn(coroutineContext)
 
-    private fun mapChart(chart: Resource<Charts>, quotes: List<Quote>): Chart? {
+    private fun mapChart(chart: Chart, quotes: List<Quote>): ChartWithQuote? {
+        val quote = quotes.find { it.symbol == chart.symbol }
+        return quote?.let {
+            ChartWithQuote(chart, it)
+        }
+    }
+
+    private fun mapChart(chart: Resource<Charts>): Chart? {
         return when (chart) {
             is Resource.Success -> {
-                val result = chart.data!!.chart.result.firstOrNull()
-                val quote = quotes.find { it.symbol == result?.meta?.symbol }
-                if (result != null && quote != null) {
-                    return ChartMapper.dataToEntity(result, quote)
-                }
-                return null
+                return ChartMapper.dataToEntity(chart.data!!)
             }
             else -> null
         }

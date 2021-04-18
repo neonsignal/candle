@@ -10,7 +10,7 @@ import coil.load
 import coil.size.Scale
 import coil.transform.BlurTransformation
 import com.cosmos.candelabra.R
-import com.cosmos.candelabra.data.model.Chart
+import com.cosmos.candelabra.data.model.ChartWithQuote
 import com.cosmos.candelabra.databinding.ItemQuoteWatchlistBinding
 import com.cosmos.candelabra.util.CurrencyUtil
 import com.cosmos.candelabra.util.extension.formatChangePercent
@@ -19,7 +19,8 @@ import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
 import com.robinhood.ticker.TickerUtils
 
-class WatchlistAdapter : ListAdapter<Chart, WatchlistAdapter.ViewHolder>(CHART_COMPARATOR) {
+class WatchlistAdapter :
+    ListAdapter<ChartWithQuote, WatchlistAdapter.ViewHolder>(CHART_COMPARATOR) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -38,11 +39,11 @@ class WatchlistAdapter : ListAdapter<Chart, WatchlistAdapter.ViewHolder>(CHART_C
         }
     }
 
-    fun updateList(charts: List<Chart>) {
+    fun updateList(charts: List<ChartWithQuote>) {
         val newList = mutableListOf(*currentList.toTypedArray())
 
         charts.forEach { newChart ->
-            val oldChartIndex = newList.indexOfFirst { it.symbol == newChart.symbol }
+            val oldChartIndex = newList.indexOfFirst { it.chart.symbol == newChart.chart.symbol }
             if (oldChartIndex != -1) {
                 newList[oldChartIndex] = newChart
             }
@@ -60,7 +61,7 @@ class WatchlistAdapter : ListAdapter<Chart, WatchlistAdapter.ViewHolder>(CHART_C
             binding.changePercent.setCharacterLists(TickerUtils.provideNumberList())
         }
 
-        fun bind(chart: Chart) {
+        fun bind(chart: ChartWithQuote) {
             binding.chart = chart
 
             binding.background.load(R.drawable.quote_card_background) {
@@ -68,7 +69,7 @@ class WatchlistAdapter : ListAdapter<Chart, WatchlistAdapter.ViewHolder>(CHART_C
                 transformations(BlurTransformation(binding.background.context, 25F, 4F))
             }
 
-            val dataSet = LineDataSet(chart.prices, "Prices").apply {
+            val dataSet = LineDataSet(chart.chart.prices, "Prices").apply {
                 mode = LineDataSet.Mode.CUBIC_BEZIER
                 cubicIntensity = 0.2F
                 isHighlightEnabled = false
@@ -106,10 +107,10 @@ class WatchlistAdapter : ListAdapter<Chart, WatchlistAdapter.ViewHolder>(CHART_C
             updateFigures(chart)
         }
 
-        fun update(chart: Chart) {
+        fun update(chart: ChartWithQuote) {
             updateFigures(chart)
 
-            val previousClose = chart.previousClose.toFloat()
+            val previousClose = chart.chart.previousClose.toFloat()
             val previousCloseLine = LimitLine(previousClose).apply {
                 lineWidth = 0.2F
                 lineColor = Color.LTGRAY
@@ -123,7 +124,7 @@ class WatchlistAdapter : ListAdapter<Chart, WatchlistAdapter.ViewHolder>(CHART_C
 
             val dataset = binding.chartPrices.data.getDataSetByIndex(0) as? LineDataSet
             dataset?.apply {
-                values = chart.prices
+                values = chart.chart.prices
                 notifyDataSetChanged()
             }
 
@@ -135,10 +136,10 @@ class WatchlistAdapter : ListAdapter<Chart, WatchlistAdapter.ViewHolder>(CHART_C
             }
         }
 
-        private fun updateFigures(chart: Chart) {
-            binding.price.text = CurrencyUtil.formatNumber(chart.price, chart.quote.currency)
+        private fun updateFigures(chart: ChartWithQuote) {
+            binding.price.text = CurrencyUtil.formatNumber(chart.chart.price, chart.quote.currency)
             binding.previousClose.text = CurrencyUtil.formatNumber(
-                chart.previousClose,
+                chart.chart.previousClose,
                 chart.quote.currency
             )
             binding.changePercent.formatChangePercent(chart.quote.changePercent)
@@ -146,17 +147,23 @@ class WatchlistAdapter : ListAdapter<Chart, WatchlistAdapter.ViewHolder>(CHART_C
     }
 
     companion object {
-        private val CHART_COMPARATOR = object : DiffUtil.ItemCallback<Chart>() {
-            override fun areItemsTheSame(oldItem: Chart, newItem: Chart): Boolean {
-                return oldItem.symbol == newItem.symbol
+        private val CHART_COMPARATOR = object : DiffUtil.ItemCallback<ChartWithQuote>() {
+            override fun areItemsTheSame(
+                oldItem: ChartWithQuote,
+                newItem: ChartWithQuote
+            ): Boolean {
+                return oldItem.chart.symbol == newItem.chart.symbol
             }
 
-            override fun areContentsTheSame(oldItem: Chart, newItem: Chart): Boolean {
-                return oldItem.price == newItem.price &&
-                        oldItem.prices.size == newItem.prices.size
+            override fun areContentsTheSame(
+                oldItem: ChartWithQuote,
+                newItem: ChartWithQuote
+            ): Boolean {
+                return oldItem.chart.price == newItem.chart.price &&
+                        oldItem.chart.prices.size == newItem.chart.prices.size
             }
 
-            override fun getChangePayload(oldItem: Chart, newItem: Chart): Any {
+            override fun getChangePayload(oldItem: ChartWithQuote, newItem: ChartWithQuote): Any {
                 return newItem
             }
         }

@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.cosmos.candelabra.data.local.StockDatabase
 import com.cosmos.candelabra.data.model.Chart
 import com.cosmos.candelabra.data.model.ChartPeriod
+import com.cosmos.candelabra.data.model.ChartWithQuote
 import com.cosmos.candelabra.data.model.Resource
 import com.cosmos.candelabra.data.model.db.Quote
 import com.cosmos.candelabra.data.repository.YahooFinanceRepository
@@ -32,18 +33,21 @@ class WatchlistViewModel @Inject constructor(
         .distinctUntilChangedBy { it.size } // Send updates only when a quote is added or removed
         .asLiveData(_coroutineContext)
 
-    val userCharts: LiveData<List<Chart>> = _userQuotes.map { quotes ->
+    val userCharts: LiveData<List<ChartWithQuote>> = _userQuotes.map { quotes ->
         quotes.map { quote ->
-            Chart(quote.symbol, quote, quote.price, quote.previousClose, emptyList())
+            ChartWithQuote(
+                Chart(quote.symbol, quote.price, quote.previousClose, emptyList()),
+                quote
+            )
         }
     }
 
     fun fetchChartsInRealTime(
-        charts: List<Chart>,
+        charts: List<ChartWithQuote>,
         chartPeriod: ChartPeriod = DEFAULT_PERIOD,
         interval: Long = DEFAULT_INTERVAL,
         coroutineContext: CoroutineContext = Dispatchers.IO
-    ): Flow<Resource<List<Chart>>> {
+    ): Flow<Resource<List<ChartWithQuote>>> {
         return yahooFinanceRepository.getChartsInRealTime(
             charts,
             chartPeriod,
