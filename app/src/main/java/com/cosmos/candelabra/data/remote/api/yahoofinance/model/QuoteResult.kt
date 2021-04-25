@@ -54,7 +54,7 @@ data class QuoteResult(
     val regularMarketVolume: Long,
 
     @Json(name = "trailingPE")
-    val trailingPE: Double,
+    val trailingPE: Double?,
 
     @Json(name = "marketState")
     val marketState: String,
