@@ -6,17 +6,17 @@ import com.squareup.moshi.JsonClass
 @JsonClass(generateAdapter = true)
 data class Quote(
     @Json(name = "close")
-    val close: List<Double>,
+    val close: List<Double?>,
 
     @Json(name = "low")
-    val low: List<Double>,
+    val low: List<Double?>,
 
     @Json(name = "volume")
-    val volume: List<Int>,
+    val volume: List<Long?>,
 
     @Json(name = "open")
-    val `open`: List<Double>,
+    val `open`: List<Double?>,
 
     @Json(name = "high")
-    val high: List<Double>
+    val high: List<Double?>
 )

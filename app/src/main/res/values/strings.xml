@@ -16,4 +16,32 @@
     <string name="quote_type_currency">Currency</string>
 
     <string name="search_hint">Search</string>
+
+    <string name="chart_label_years">YYYY</string>
+    <string name="chart_label_days">MM/dd</string>
+    <string name="chart_label_hours">hh:mm</string>
+
+    <string name="quote_details_open">Open</string>
+    <string name="quote_details_day_range">Day\'s Range</string>
+    <string name="quote_details_ftw_range">52 Week Range</string>
+    <string name="quote_details_volume">Volume</string>
+    <string name="quote_details_market_cap">Market Cap</string>
+    <string name="quote_details_pe_ratio">PE Ratio</string>
+    <string name="quote_details_earnings_date">Earnings Date</string>
+    <string name="quote_details_dividend_rate">Dividend Rate</string>
+    <string name="quote_details_dividend_date">Dividend Date</string>
+
+    <string name="date_format_long">MMM dd, yyyy</string>
+    
+    <string name="number_format_thousands">%1$.2fK</string>
+    <string name="number_format_millions">%1$.2fM</string>
+    <string name="number_format_billions">%1$.2fB</string>
+    <string name="number_format_trillions">%1$.2fT</string>
+
+    <string name="chart_period_day_1">1D</string>
+    <string name="chart_period_week_2">2W</string>
+    <string name="chart_period_month_1">1M</string>
+    <string name="chart_period_ytd">YTD</string>
+    <string name="chart_period_year_1">1Y</string>
+    <string name="chart_period_max">MAX</string>
 </resources>

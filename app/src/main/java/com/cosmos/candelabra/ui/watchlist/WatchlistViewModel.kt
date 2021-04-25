@@ -36,7 +36,7 @@ class WatchlistViewModel @Inject constructor(
     val userCharts: LiveData<List<ChartWithQuote>> = _userQuotes.map { quotes ->
         quotes.map { quote ->
             ChartWithQuote(
-                Chart(quote.symbol, quote.price, quote.previousClose, emptyList()),
+                Chart(quote.symbol, quote.currency, quote.price, quote.previousClose, emptyList()),
                 quote
             )
         }

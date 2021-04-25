@@ -2,10 +2,12 @@ package com.cosmos.candelabra
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
@@ -13,6 +15,11 @@ import androidx.navigation.findNavController
 import androidx.navigation.ui.setupWithNavController
 import com.cosmos.candelabra.databinding.ActivityMainBinding
 import com.cosmos.candelabra.ui.search.SearchFragmentDirections
+import com.cosmos.candelabra.util.extension.setNavigationBarColor
+import com.cosmos.candelabra.util.extension.setStatusBarColor
+import com.cosmos.candelabra.util.extension.setStatusBarTheme
+import com.cosmos.candelabra.util.extension.themeBoolean
+import com.cosmos.candelabra.util.extension.themeColor
 import com.google.android.material.transition.MaterialElevationScale
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -107,8 +114,20 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
             R.id.search -> {
                 uiViewModel.setNavigationVisibility(false)
             }
+            R.id.quote_details -> {
+                uiViewModel.setNavigationVisibility(false)
+                val accentColor = ContextCompat.getColor(this, R.color.quote_details_accent)
+                setStatusBarTheme(false)
+                setStatusBarColor(accentColor)
+                setNavigationBarColor(accentColor)
+            }
             else -> {
                 uiViewModel.setNavigationVisibility(true)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    setStatusBarTheme(themeBoolean(android.R.attr.windowLightStatusBar))
+                }
+                setStatusBarColor(themeColor(android.R.attr.statusBarColor))
+                setNavigationBarColor(themeColor(android.R.attr.navigationBarColor))
             }
         }
     }

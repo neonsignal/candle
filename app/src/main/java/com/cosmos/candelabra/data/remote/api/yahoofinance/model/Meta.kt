@@ -20,11 +20,8 @@ data class Meta(
     @Json(name = "regularMarketPrice")
     val regularMarketPrice: Double,
 
-    @Json(name = "previousClose")
+    @Json(name = "chartPreviousClose")
     val previousClose: Double,
-
-    @Json(name = "scale")
-    val scale: Int,
 
     @Json(name = "currentTradingPeriod")
     val currentTradingPeriod: TradingPeriod,

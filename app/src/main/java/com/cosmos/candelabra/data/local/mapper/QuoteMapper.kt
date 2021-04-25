@@ -14,7 +14,18 @@ object QuoteMapper {
                 regularMarketPrice,
                 regularMarketPreviousClose,
                 regularMarketChange,
-                regularMarketChangePercent
+                regularMarketChangePercent,
+                regularMarketOpen,
+                regularMarketDayLow,
+                regularMarketDayHigh,
+                fiftyTwoWeekLow,
+                fiftyTwoWeekHigh,
+                regularMarketVolume,
+                marketCap,
+                trailingPE,
+                earningsTimestamp?.times(1000),
+                trailingAnnualDividendRate,
+                dividendDate?.times(1000)
             )
         }
     }

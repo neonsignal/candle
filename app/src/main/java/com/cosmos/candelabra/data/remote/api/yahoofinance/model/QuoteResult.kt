@@ -47,6 +47,15 @@ data class QuoteResult(
     @Json(name = "regularMarketPreviousClose")
     val regularMarketPreviousClose: Double,
 
+    @Json(name = "regularMarketOpen")
+    val regularMarketOpen: Double,
+
+    @Json(name = "regularMarketVolume")
+    val regularMarketVolume: Long,
+
+    @Json(name = "trailingPE")
+    val trailingPE: Double,
+
     @Json(name = "marketState")
     val marketState: String,
 
@@ -75,16 +84,10 @@ data class QuoteResult(
     val fiftyTwoWeekHigh: Double,
 
     @Json(name = "dividendDate")
-    val dividendDate: Int?,
+    val dividendDate: Long?,
 
     @Json(name = "earningsTimestamp")
-    val earningsTimestamp: Int?,
-
-    @Json(name = "earningsTimestampStart")
-    val earningsTimestampStart: Int?,
-
-    @Json(name = "earningsTimestampEnd")
-    val earningsTimestampEnd: Int?,
+    val earningsTimestamp: Long?,
 
     @Json(name = "trailingAnnualDividendRate")
     val trailingAnnualDividendRate: Double?,
@@ -109,9 +112,6 @@ data class QuoteResult(
 
     @Json(name = "marketCap")
     val marketCap: Long,
-
-    @Json(name = "displayName")
-    val displayName: String,
 
     @Json(name = "symbol")
     val symbol: String

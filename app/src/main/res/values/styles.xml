@@ -88,6 +88,8 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <style name="TextAppearance.Toolbar.Subtitle" parent="TextAppearance.MaterialComponents.Caption"/>
+
     <style name="Widget.Card.Base" parent="Widget.MaterialComponents.CardView">
         <item name="cardElevation">@dimen/card_elevation</item>
         <item name="cardCornerRadius">@dimen/card_radius</item>
@@ -107,6 +109,49 @@
     <style name="ShapeAppearance.Card.Image.Background" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">@dimen/card_radius</item>
+    </style>
+
+    <!-- Chart -->
+
+    <style name="Widget.Chip.Chart" parent="Widget.MaterialComponents.Chip.Choice">
+        <item name="chipBackgroundColor">@color/chip_background_color</item>
+        <item name="chipSurfaceColor">@color/chip_surface_color</item>
+        <item name="android:textColor">@color/chip_text_color</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="rippleColor">@color/white</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Chip</item>
+    </style>
+
+    <style name="ShapeAppearance.Chip" parent="ShapeAppearance.MaterialComponents.SmallComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
+    </style>
+
+    <style name="Widget.Chart.Marker.Price" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Widget.Chart.Marker.Date" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <!-- Details -->
+
+    <style name="Widget.Quote.Details.Title" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textColor">@color/text_color_secondary</item>
+    </style>
+
+    <style name="Widget.Quote.Details.Data" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textSize">24sp</item>
+    </style>
+
+    <style name="Widget.Quote.Details.Price" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textSize">36sp</item>
+        <item name="android:textColor">@color/white</item>
     </style>
 
 </resources>

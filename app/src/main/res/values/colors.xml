@@ -11,6 +11,7 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="white_65">#A6FFFFFF</color>
+    <color name="white_10">#40FFFFFF</color>
 
     <color name="change_positive">#66BB6A</color>
     <color name="change_negative">#EF5350</color>
@@ -19,4 +20,6 @@
 
     <color name="text_color">#212121</color>
     <color name="text_color_secondary">#80212121</color>
+
+    <color name="quote_details_accent">@color/pink_300</color>
 </resources>

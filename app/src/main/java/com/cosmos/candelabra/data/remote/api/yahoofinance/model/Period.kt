@@ -9,11 +9,14 @@ data class Period(
     val timezone: String,
 
     @Json(name = "start")
-    val start: Int,
+    val start: Long,
 
     @Json(name = "end")
-    val end: Int,
+    val end: Long,
 
     @Json(name = "gmtoffset")
     val gmtoffset: Int
-)
+) {
+    val inPeriod: Boolean
+        get() = System.currentTimeMillis() in start.times(1000)..end.times(1000)
+}

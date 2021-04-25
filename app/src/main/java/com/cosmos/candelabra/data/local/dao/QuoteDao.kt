@@ -10,4 +10,7 @@ abstract class QuoteDao : BaseDao<Quote> {
 
     @Query("SELECT * FROM quote")
     abstract fun getAllQuotes(): Flow<List<Quote>>
+
+    @Query("DELETE FROM quote WHERE symbol = :symbol")
+    abstract suspend fun deleteQuoteFromSymbol(symbol: String)
 }

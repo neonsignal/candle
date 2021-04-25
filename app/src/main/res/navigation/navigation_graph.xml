@@ -23,8 +23,42 @@
         android:label="SearchFragment"
         tools:layout="@layout/fragment_search"/>
 
+    <fragment
+        android:id="@+id/quote_details"
+        android:name="com.cosmos.candelabra.ui.quotedetails.QuoteDetailsFragment"
+        android:label="QuoteDetailsFragment"
+        tools:layout="@layout/fragment_quote_details">
+        <argument
+            android:name="symbol"
+            app:argType="string" />
+        <argument
+            android:name="name"
+            app:argType="string" />
+        <argument
+            android:name="quote"
+            app:argType="com.cosmos.candelabra.data.model.db.Quote"
+            app:nullable="true"
+            android:defaultValue="@null"/>
+    </fragment>
+
     <action
         android:id="@+id/openSearch"
         app:destination="@id/search"/>
+
+    <action
+        android:id="@+id/openQuoteDetails"
+        app:destination="@id/quote_details">
+        <argument
+            android:name="symbol"
+            app:argType="string" />
+        <argument
+            android:name="name"
+            app:argType="string" />
+        <argument
+            android:name="quote"
+            app:argType="com.cosmos.candelabra.data.model.db.Quote"
+            app:nullable="true"
+            android:defaultValue="@null"/>
+    </action>
 
 </navigation>

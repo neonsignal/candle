@@ -11,6 +11,7 @@ object ChartMapper {
         return with(data) {
             Chart(
                 meta.symbol,
+                meta.currency,
                 meta.regularMarketPrice,
                 meta.previousClose,
                 mapDatesWithPrices(timestamp, indicators.quote.firstOrNull()?.close ?: emptyList())
@@ -27,10 +28,15 @@ object ChartMapper {
 
     private fun mapDatesWithPrices(
         timestamps: List<Long>,
-        prices: List<Double>
+        prices: List<Double?>
     ): List<Entry> {
-        return timestamps.zip(prices) { timestamp, price ->
-            Entry(timestamp.toFloat(), price.toFloat())
+        return timestamps.zip(prices).mapNotNull { pair ->
+            pair.second?.let { price ->
+                Entry(
+                    pair.first.times(1000).toFloat(), // Convert timestamps to milliseconds
+                    price.toFloat()
+                )
+            }
         }
     }
 }
