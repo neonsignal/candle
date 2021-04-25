@@ -6,17 +6,23 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.asLiveData
+import androidx.navigation.fragment.FragmentNavigatorExtras
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import androidx.transition.Slide
 import com.cosmos.candelabra.R
 import com.cosmos.candelabra.data.model.Resource
+import com.cosmos.candelabra.data.model.SearchItem
 import com.cosmos.candelabra.databinding.FragmentSearchBinding
 import com.cosmos.candelabra.ui.base.BaseFragment
+import com.cosmos.candelabra.ui.quotedetails.QuoteDetailsFragmentDirections
 import com.cosmos.candelabra.util.extension.themeColor
 import com.google.android.material.transition.MaterialContainerTransform
+import com.google.android.material.transition.MaterialElevationScale
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -40,6 +46,10 @@ class SearchFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        postponeEnterTransition()
+        view.doOnPreDraw { startPostponedEnterTransition() }
+
         initAnimations()
         initToolbar()
         initRecyclerView()
@@ -73,7 +83,9 @@ class SearchFragment : BaseFragment() {
     }
 
     private fun initRecyclerView() {
-        searchAdapter = SearchAdapter()
+        searchAdapter = SearchAdapter { cardView, quote ->
+            openDetails(cardView, quote)
+        }
         binding.listSearch.apply {
             layoutManager = StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
             adapter = searchAdapter
@@ -94,6 +106,21 @@ class SearchFragment : BaseFragment() {
                 }
             }
         }
+    }
+
+    private fun openDetails(cardView: View, quote: SearchItem.Quote) {
+        exitTransition = MaterialElevationScale(false).apply {
+            duration = resources.getInteger(R.integer.motion_duration_large).toLong()
+        }
+        reenterTransition = MaterialElevationScale(true).apply {
+            duration = resources.getInteger(R.integer.motion_duration_large).toLong()
+        }
+
+        val transitionName = getString(R.string.quote_card_detail_transition_name)
+        val extras = FragmentNavigatorExtras(cardView to transitionName)
+        val directions = QuoteDetailsFragmentDirections.openQuoteDetails(quote.symbol, quote.name)
+
+        findNavController().navigate(directions, extras)
     }
 
     override fun onDestroyView() {

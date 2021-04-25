@@ -7,12 +7,17 @@ import android.view.ViewGroup
 import androidx.core.view.doOnPreDraw
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.FragmentNavigatorExtras
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.cosmos.candelabra.R
 import com.cosmos.candelabra.data.model.ChartWithQuote
 import com.cosmos.candelabra.data.model.Resource
+import com.cosmos.candelabra.data.model.db.Quote
 import com.cosmos.candelabra.databinding.FragmentWatchlistBinding
 import com.cosmos.candelabra.ui.base.BaseFragment
+import com.cosmos.candelabra.ui.quotedetails.QuoteDetailsFragmentDirections
+import com.google.android.material.transition.MaterialElevationScale
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collect
@@ -54,7 +59,9 @@ class WatchlistFragment : BaseFragment() {
     }
 
     private fun initRecyclerView() {
-        watchlistAdapter = WatchlistAdapter()
+        watchlistAdapter = WatchlistAdapter { cardView, quote ->
+            openDetails(cardView, quote)
+        }
         binding.listQuotes.apply {
             layoutManager = LinearLayoutManager(context)
             adapter = watchlistAdapter
@@ -90,6 +97,25 @@ class WatchlistFragment : BaseFragment() {
                 // TODO
             }
         }
+    }
+
+    private fun openDetails(cardView: View, quote: Quote) {
+        exitTransition = MaterialElevationScale(false).apply {
+            duration = resources.getInteger(R.integer.motion_duration_large).toLong()
+        }
+        reenterTransition = MaterialElevationScale(true).apply {
+            duration = resources.getInteger(R.integer.motion_duration_large).toLong()
+        }
+
+        val transitionName = getString(R.string.quote_card_detail_transition_name)
+        val extras = FragmentNavigatorExtras(cardView to transitionName)
+        val directions = QuoteDetailsFragmentDirections.openQuoteDetails(
+            quote.symbol,
+            quote.name,
+            quote
+        )
+
+        findNavController().navigate(directions, extras)
     }
 
     override fun onDestroyView() {

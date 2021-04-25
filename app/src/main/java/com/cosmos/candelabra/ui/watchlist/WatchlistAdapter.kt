@@ -2,6 +2,7 @@ package com.cosmos.candelabra.ui.watchlist
 
 import android.graphics.Color
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -11,6 +12,7 @@ import coil.size.Scale
 import coil.transform.BlurTransformation
 import com.cosmos.candelabra.R
 import com.cosmos.candelabra.data.model.ChartWithQuote
+import com.cosmos.candelabra.data.model.db.Quote
 import com.cosmos.candelabra.databinding.ItemQuoteWatchlistBinding
 import com.cosmos.candelabra.util.CurrencyUtil
 import com.cosmos.candelabra.util.extension.formatChangePercent
@@ -19,8 +21,9 @@ import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
 import com.robinhood.ticker.TickerUtils
 
-class WatchlistAdapter :
-    ListAdapter<ChartWithQuote, WatchlistAdapter.ViewHolder>(CHART_COMPARATOR) {
+class WatchlistAdapter(
+    private val onClick: (View, Quote) -> Unit
+) : ListAdapter<ChartWithQuote, WatchlistAdapter.ViewHolder>(CHART_COMPARATOR) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -63,6 +66,8 @@ class WatchlistAdapter :
 
         fun bind(chart: ChartWithQuote) {
             binding.chart = chart
+
+            binding.root.setOnClickListener { onClick.invoke(binding.layoutRoot, chart.quote) }
 
             binding.background.load(R.drawable.quote_card_background) {
                 scale(Scale.FILL)

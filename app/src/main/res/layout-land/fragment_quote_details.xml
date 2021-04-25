@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/quote_details_accent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools">
+    xmlns:tools="http://schemas.android.com/tools"
+    android:transitionName="@string/quote_card_detail_transition_name">
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/guideline_app_bar"
@@ -28,6 +30,7 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="@id/guideline_app_bar"
         android:layout_margin="@dimen/toolbar_action_margin"
+        android:background="?selectableItemBackgroundBorderless"
         android:src="@drawable/ic_arrow_back"/>
 
     <ImageView
@@ -38,6 +41,7 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="@id/guideline_app_bar"
         android:layout_margin="@dimen/toolbar_action_margin"
+        android:background="?selectableItemBackgroundBorderless"
         android:src="@drawable/ic_watchlist_add"/>
 
     <TextView

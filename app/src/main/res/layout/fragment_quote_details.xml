@@ -5,7 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     xmlns:tools="http://schemas.android.com/tools"
-    android:background="@color/quote_details_accent">
+    android:background="@color/quote_details_accent"
+    android:transitionName="@string/quote_card_detail_transition_name">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -26,6 +27,7 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="@id/guideline_app_bar"
             android:layout_margin="@dimen/toolbar_action_margin"
+            android:background="?selectableItemBackgroundBorderless"
             android:src="@drawable/ic_arrow_back"/>
 
         <ImageView
@@ -36,6 +38,7 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="@id/guideline_app_bar"
             android:layout_margin="@dimen/toolbar_action_margin"
+            android:background="?selectableItemBackgroundBorderless"
             android:src="@drawable/ic_watchlist_add"/>
 
         <TextView

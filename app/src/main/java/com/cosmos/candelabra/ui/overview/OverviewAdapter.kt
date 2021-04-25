@@ -1,6 +1,7 @@
 package com.cosmos.candelabra.ui.overview
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -16,7 +17,9 @@ import com.cosmos.candelabra.util.extension.formatChange
 import com.cosmos.candelabra.util.extension.formatChangePercent
 import com.robinhood.ticker.TickerUtils
 
-class OverviewAdapter : ListAdapter<Quote, OverviewAdapter.ViewHolder>(QUOTE_COMPARATOR) {
+class OverviewAdapter(
+    private val onClick: (View, Quote) -> Unit
+) : ListAdapter<Quote, OverviewAdapter.ViewHolder>(QUOTE_COMPARATOR) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -53,10 +56,6 @@ class OverviewAdapter : ListAdapter<Quote, OverviewAdapter.ViewHolder>(QUOTE_COM
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
-            binding.background.load(R.drawable.quote_card_background) {
-                scale(Scale.FILL)
-                transformations(BlurTransformation(binding.background.context, 25F, 4F))
-            }
             binding.price.setCharacterLists(TickerUtils.provideNumberList())
             binding.change.setCharacterLists(TickerUtils.provideNumberList())
             binding.changePercent.setCharacterLists(TickerUtils.provideNumberList())
@@ -64,6 +63,13 @@ class OverviewAdapter : ListAdapter<Quote, OverviewAdapter.ViewHolder>(QUOTE_COM
 
         fun bind(quote: Quote) {
             binding.quote = quote
+
+            binding.root.setOnClickListener { onClick.invoke(binding.layoutRoot, quote) }
+
+            binding.background.load(R.drawable.quote_card_background) {
+                scale(Scale.FILL)
+                transformations(BlurTransformation(binding.background.context, 25F, 4F))
+            }
 
             update(quote)
         }

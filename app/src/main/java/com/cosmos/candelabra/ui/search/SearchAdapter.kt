@@ -1,6 +1,7 @@
 package com.cosmos.candelabra.ui.search
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -8,7 +9,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.cosmos.candelabra.data.model.SearchItem
 import com.cosmos.candelabra.databinding.ItemSearchQuoteBinding
 
-class SearchAdapter : ListAdapter<SearchItem, RecyclerView.ViewHolder>(SEARCH_COMPARATOR) {
+class SearchAdapter(
+    private val onClick: (View, SearchItem.Quote) -> Unit
+) : ListAdapter<SearchItem, RecyclerView.ViewHolder>(SEARCH_COMPARATOR) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -25,6 +28,8 @@ class SearchAdapter : ListAdapter<SearchItem, RecyclerView.ViewHolder>(SEARCH_CO
 
         fun bind(quote: SearchItem.Quote) {
             binding.quote = quote
+
+            binding.root.setOnClickListener { onClick.invoke(binding.layoutRoot, quote) }
         }
     }
 

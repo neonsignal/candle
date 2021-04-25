@@ -10,11 +10,13 @@
     </data>
 
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/layout_root"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/search_quote_margin_horizontal"
         android:layout_marginVertical="@dimen/search_quote_margin_vertical"
-        tools:layout_width="175dp">
+        tools:layout_width="175dp"
+        android:transitionName="@{@string/quote_card_transition_name(quote.symbol)}">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"

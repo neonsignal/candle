@@ -105,6 +105,14 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
         }
     }
 
+    private fun resetSystemUi() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            setStatusBarTheme(themeBoolean(android.R.attr.windowLightStatusBar))
+        }
+        setStatusBarColor(themeColor(android.R.attr.statusBarColor))
+        setNavigationBarColor(themeColor(android.R.attr.navigationBarColor))
+    }
+
     override fun onDestinationChanged(
         controller: NavController,
         destination: NavDestination,
@@ -113,6 +121,7 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
         when (destination.id) {
             R.id.search -> {
                 uiViewModel.setNavigationVisibility(false)
+                resetSystemUi()
             }
             R.id.quote_details -> {
                 uiViewModel.setNavigationVisibility(false)
@@ -123,11 +132,7 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
             }
             else -> {
                 uiViewModel.setNavigationVisibility(true)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    setStatusBarTheme(themeBoolean(android.R.attr.windowLightStatusBar))
-                }
-                setStatusBarColor(themeColor(android.R.attr.statusBarColor))
-                setNavigationBarColor(themeColor(android.R.attr.navigationBarColor))
+                resetSystemUi()
             }
         }
     }
