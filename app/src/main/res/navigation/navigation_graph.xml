@@ -18,6 +18,22 @@
         tools:layout="@layout/fragment_watchlist"/>
 
     <fragment
+        android:id="@+id/preferences"
+        android:name="com.cosmos.candelabra.ui.preferences.PreferencesFragment"
+        android:label="PreferencesFragment">
+
+        <action
+            android:id="@+id/openAbout"
+            app:destination="@id/about"/>
+    </fragment>
+
+    <fragment
+        android:id="@+id/about"
+        android:name="com.cosmos.candelabra.ui.about.AboutFragment"
+        android:label="AboutFragment"
+        tools:layout="@layout/fragment_about"/>
+
+    <fragment
         android:id="@+id/search"
         android:name="com.cosmos.candelabra.ui.search.SearchFragment"
         android:label="SearchFragment"

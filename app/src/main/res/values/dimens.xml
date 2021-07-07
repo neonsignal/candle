@@ -38,4 +38,11 @@
     <dimen name="quote_details_padding">8dp</dimen>
 
     <dimen name="toolbar_action_margin">16dp</dimen>
+
+    <dimen name="preferences_section_padding">8dp</dimen>
+    <dimen name="preferences_item_padding">16dp</dimen>
+
+    <dimen name="about_app_icon_size">72dp</dimen>
+
+    <dimen name="about_credit_padding">12dp</dimen>
 </resources>

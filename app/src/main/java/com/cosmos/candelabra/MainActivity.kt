@@ -64,7 +64,7 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
             when (it.itemId) {
                 R.id.overview -> openOverview()
                 R.id.watchlist -> openWatchlist()
-                R.id.preferences -> TODO()
+                R.id.preferences -> openPreferences()
             }
             true
         }
@@ -78,6 +78,11 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
     private fun openWatchlist() {
         resetTransitions()
         findNavController(R.id.fragment_container).navigate(R.id.watchlist)
+    }
+
+    private fun openPreferences() {
+        resetTransitions()
+        findNavController(R.id.fragment_container).navigate(R.id.preferences)
     }
 
     private fun openSearch() {
@@ -153,6 +158,9 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
                 setStatusBarTheme(false)
                 setStatusBarColor(accentColor)
                 setNavigationBarColor(accentColor)
+            }
+            R.id.about -> {
+                uiViewModel.setNavigationVisibility(false)
             }
             else -> {
                 uiViewModel.setNavigationVisibility(true)

@@ -16,6 +16,9 @@
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
 
         <item name="materialCardViewStyle">@style/Widget.Card.Base</item>
+
+        <item name="preferenceTheme">@style/ThemeOverlay.Preference</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Dialog</item>
     </style>
 
     <style name="Theme.Candelabra" parent="Theme.Candelabra.Base"/>

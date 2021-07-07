@@ -154,4 +154,105 @@
         <item name="android:textColor">@color/white</item>
     </style>
 
+    <!-- Preferences -->
+
+    <style name="ThemeOverlay.Preference" parent="PreferenceThemeOverlay">
+        <item name="android:layout">@layout/layout_preference_list</item>
+        <item name="preferenceStyle">@style/Preference</item>
+        <item name="preferenceScreenStyle">@style/Preference.PreferenceScreen</item>
+        <item name="preferenceCategoryStyle">@style/Preference.Category</item>
+        <item name="preferenceFragmentListStyle">@style/Widget.Preferences.List</item>
+    </style>
+
+    <style name="Preference" parent="Preference.Material">
+        <item name="layout">@layout/layout_preference</item>
+    </style>
+
+    <style name="Preference.PreferenceScreen" parent="Preference.PreferenceScreen.Material">
+        <item name="layout">@layout/layout_preference</item>
+    </style>
+
+    <style name="Preference.Category" parent="Preference.Category.Material">
+        <item name="layout">@layout/layout_preference_category</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+    </style>
+
+    <style name="Widget.Preferences.List" parent="">
+        <item name="android:overScrollMode">never</item>
+    </style>
+
+    <style name="Widget.Preferences.Section" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.2</item>
+        <item name="android:textAlignment">center</item>
+    </style>
+
+    <style name="Widget.Preferences.Card" parent="Widget.MaterialComponents.CardView">
+        <item name="cardElevation">0dp</item>
+        <item name="cardCornerRadius">0dp</item>
+        <item name="cardBackgroundColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Widget.Preferences.Item" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- Dialog -->
+
+    <style name="ThemeOverlay.Dialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorSurface">@color/background</item>
+        <item name="alertDialogStyle">@style/Dialog</item>
+    </style>
+
+    <style name="Dialog" parent="MaterialAlertDialog.MaterialComponents">
+        <item name="shapeAppearance">@style/ShapeAppearance.Dialog</item>
+    </style>
+
+    <style name="ShapeAppearance.Dialog" parent="ShapeAppearance.MaterialComponents.MediumComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Image.Circular" parent="">
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- About -->
+
+    <style name="Widget.About.Title" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <style name="Widget.About.Card" parent="Widget.Card.Base">
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+    </style>
+
+    <style name="Widget.About.Credit.Title" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="Widget.About.Credit.Description" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/text_color_secondary</item>
+    </style>
+
+    <style name="Widget.About.Credit.Author" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/text_color_secondary</item>
+    </style>
+
+    <style name="Widget.About.Credit.License" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Widget.About.Credit.Section" parent="Widget.Preferences.Section"/>
+
 </resources>

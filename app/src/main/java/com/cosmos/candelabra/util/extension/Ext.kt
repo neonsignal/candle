@@ -3,8 +3,10 @@ package com.cosmos.candelabra.util.extension
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.view.View
 import android.view.WindowInsetsController
@@ -68,4 +70,14 @@ fun Activity.setNavigationBarColor(color: Int) {
 
 fun Fragment.isPortrait(): Boolean {
     return resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+}
+
+fun Fragment.openExternalLink(url: String) {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+
+    val packageManager = activity?.packageManager ?: return
+
+    if (intent.resolveActivity(packageManager) != null) {
+        startActivity(intent)
+    }
 }

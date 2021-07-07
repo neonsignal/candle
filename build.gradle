@@ -12,10 +12,13 @@ buildscript {
         constraintLayout = '2.0.4'
         fragment = '1.3.5'
         lifecycle = '2.3.1'
+        preference = '1.1.1'
 
         navigation = '2.3.5'
 
         room = '2.3.0'
+
+        datastore = '1.0.0-rc01'
 
         material = '1.4.0'
 
