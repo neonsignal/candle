@@ -17,6 +17,7 @@ import com.cosmos.candelabra.databinding.FragmentOverviewBinding
 import com.cosmos.candelabra.ui.base.BaseFragment
 import com.cosmos.candelabra.ui.quotedetails.QuoteDetailsFragmentDirections
 import com.google.android.material.transition.MaterialElevationScale
+import com.google.android.material.transition.MaterialFadeThrough
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collect
@@ -32,6 +33,13 @@ class OverviewFragment : BaseFragment() {
     private var fetchJob: Job? = null
 
     private lateinit var overviewAdapter: OverviewAdapter
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterTransition = MaterialFadeThrough().apply {
+            duration = resources.getInteger(R.integer.motion_duration_large).toLong()
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

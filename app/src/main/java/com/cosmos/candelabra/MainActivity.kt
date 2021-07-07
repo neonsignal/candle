@@ -12,7 +12,6 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.findNavController
-import androidx.navigation.ui.setupWithNavController
 import com.cosmos.candelabra.databinding.ActivityMainBinding
 import com.cosmos.candelabra.ui.search.SearchFragmentDirections
 import com.cosmos.candelabra.util.extension.setNavigationBarColor
@@ -21,6 +20,7 @@ import com.cosmos.candelabra.util.extension.setStatusBarTheme
 import com.cosmos.candelabra.util.extension.themeBoolean
 import com.cosmos.candelabra.util.extension.themeColor
 import com.google.android.material.transition.MaterialElevationScale
+import com.google.android.material.transition.MaterialFadeThrough
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -58,15 +58,31 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
 
     private fun initNavigation() {
         findNavController(R.id.fragment_container).run {
-            binding.bottomNavigation.setupWithNavController(this)
             addOnDestinationChangedListener(this@MainActivity)
         }
+        binding.bottomNavigation.setOnItemSelectedListener {
+            when (it.itemId) {
+                R.id.overview -> openOverview()
+                R.id.watchlist -> openWatchlist()
+                R.id.preferences -> TODO()
+            }
+            true
+        }
+    }
+
+    private fun openOverview() {
+        resetTransitions()
+        findNavController(R.id.fragment_container).navigate(R.id.overview)
+    }
+
+    private fun openWatchlist() {
+        resetTransitions()
+        findNavController(R.id.fragment_container).navigate(R.id.watchlist)
     }
 
     private fun openSearch() {
         val motionDuration = resources.getInteger(R.integer.motion_duration_large).toLong()
 
-        // TODO: Change transitions for other destinations
         currentNavigationFragment?.apply {
             exitTransition = MaterialElevationScale(false).apply {
                 duration = motionDuration
@@ -111,6 +127,14 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
         }
         setStatusBarColor(themeColor(android.R.attr.statusBarColor))
         setNavigationBarColor(themeColor(android.R.attr.navigationBarColor))
+    }
+
+    private fun resetTransitions() {
+        currentNavigationFragment?.apply {
+            exitTransition = MaterialFadeThrough().apply {
+                duration = resources.getInteger(R.integer.motion_duration_large).toLong()
+            }
+        }
     }
 
     override fun onDestinationChanged(
