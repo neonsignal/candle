@@ -54,6 +54,8 @@ class SearchFragment : BaseFragment() {
         initToolbar()
         initRecyclerView()
         bindViewModel()
+
+        binding.infoRetry.setActionClickListener { viewModel.forceRefresh() }
     }
 
     private fun initAnimations() {
@@ -102,7 +104,7 @@ class SearchFragment : BaseFragment() {
                     // TODO
                 }
                 is Resource.Error -> {
-                    // TODO
+                    binding.infoRetry.show()
                 }
             }
         }

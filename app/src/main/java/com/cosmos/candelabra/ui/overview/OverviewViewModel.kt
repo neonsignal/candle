@@ -31,23 +31,16 @@ class OverviewViewModel @Inject constructor(
         .asLiveData(_coroutineContext)
 
     fun fetchQuotesInRealTime(
-        quotes: List<Quote>,
+        quotes: List<Quote>? = userQuotes.value,
         interval: Long = DEFAULT_INTERVAL,
         coroutineContext: CoroutineContext = Dispatchers.IO
     ): Flow<Resource<List<Quote>>> {
-        return yahooFinanceRepository.getQuotesInRealTime(
-            quotes,
-            interval,
-            coroutineContext = coroutineContext
-        )
-    }
-
-    fun fetchQuotesInRealTime(
-        interval: Long = DEFAULT_INTERVAL,
-        coroutinesContext: CoroutineContext = Dispatchers.IO
-    ): Flow<Resource<List<Quote>>> {
-        userQuotes.value?.let { quotes ->
-            return fetchQuotesInRealTime(quotes, interval, coroutinesContext)
+        quotes?.let { _quotes ->
+            return yahooFinanceRepository.getQuotesInRealTime(
+                _quotes,
+                interval,
+                coroutineContext = coroutineContext
+            )
         }
         return flow { emit(Resource.Error()) }
     }

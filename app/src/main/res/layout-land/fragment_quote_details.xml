@@ -186,4 +186,19 @@
         app:layout_constraintBottom_toBottomOf="parent"
         layout="@layout/include_quote_details"/>
 
+    <com.cosmos.candelabra.ui.common.InfoBarView
+        android:id="@+id/info_retry"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/guideline_app_bar"
+        android:layout_marginTop="@dimen/info_bar_margin_top"
+        style="@style/Widget.InfoBar"
+        app:cardBackgroundColor="@color/pink_500"
+        app:textMessage="@string/network_retry_message"
+        app:textAction="@string/network_retry_action"
+        android:visibility="gone"
+        tools:visibility="visible"/>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -41,4 +41,11 @@ class SearchViewModel @Inject constructor(
     fun setQuery(query: String) {
         _query.updateValue(query)
     }
+
+    fun forceRefresh() {
+        // TODO: Find a better way to do that
+        val oldValue = _query.value
+        _query.value = null
+        _query.value = oldValue
+    }
 }

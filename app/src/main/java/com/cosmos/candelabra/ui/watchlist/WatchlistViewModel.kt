@@ -16,6 +16,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 import kotlin.coroutines.CoroutineContext
 
@@ -43,17 +44,20 @@ class WatchlistViewModel @Inject constructor(
     }
 
     fun fetchChartsInRealTime(
-        charts: List<ChartWithQuote>,
+        charts: List<ChartWithQuote>? = userCharts.value,
         chartPeriod: ChartPeriod = DEFAULT_PERIOD,
         interval: Long = DEFAULT_INTERVAL,
         coroutineContext: CoroutineContext = Dispatchers.IO
     ): Flow<Resource<List<ChartWithQuote>>> {
-        return yahooFinanceRepository.getChartsInRealTime(
-            charts,
-            chartPeriod,
-            interval,
-            coroutineContext = coroutineContext
-        )
+        charts?.let { _charts ->
+            return yahooFinanceRepository.getChartsInRealTime(
+                _charts,
+                chartPeriod,
+                interval,
+                coroutineContext = coroutineContext
+            )
+        }
+        return flow { emit(Resource.Error()) }
     }
 
     companion object {

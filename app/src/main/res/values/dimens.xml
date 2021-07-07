@@ -45,4 +45,6 @@
     <dimen name="about_app_icon_size">72dp</dimen>
 
     <dimen name="about_credit_padding">12dp</dimen>
+
+    <dimen name="info_bar_margin_top">8dp</dimen>
 </resources>

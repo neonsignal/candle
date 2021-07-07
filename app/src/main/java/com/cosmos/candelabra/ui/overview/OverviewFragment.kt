@@ -59,6 +59,8 @@ class OverviewFragment : BaseFragment() {
         initToolbar()
         initRecyclerView()
         bindViewModel()
+
+        binding.infoRetry.setActionClickListener { fetchQuotesInRealTime() }
     }
 
     private fun initToolbar() {
@@ -83,11 +85,17 @@ class OverviewFragment : BaseFragment() {
         }
     }
 
-    private fun fetchQuotesInRealTime(quotes: List<Quote>) {
+    private fun fetchQuotesInRealTime(quotes: List<Quote>? = null) {
         fetchJob?.cancel()
         fetchJob = viewLifecycleOwner.lifecycleScope.launchWhenStarted {
-            viewModel.fetchQuotesInRealTime(quotes).collect {
-                updateQuotes(it)
+            quotes?.let { _quotes ->
+                viewModel.fetchQuotesInRealTime(_quotes).collect {
+                    updateQuotes(it)
+                }
+            } ?: run {
+                viewModel.fetchQuotesInRealTime().collect {
+                    updateQuotes(it)
+                }
             }
         }
     }
@@ -95,7 +103,7 @@ class OverviewFragment : BaseFragment() {
     private fun updateQuotes(quotes: Resource<List<Quote>>) {
         when (quotes) {
             is Resource.Error -> {
-                // TODO
+                binding.infoRetry.show()
             }
             is Resource.Loading -> {
                 // TODO

@@ -60,6 +60,8 @@ class WatchlistFragment : BaseFragment() {
         initToolbar()
         initRecyclerView()
         bindViewModel()
+
+        binding.infoRetry.setActionClickListener { fetchChartsInRealTime() }
     }
 
     private fun initToolbar() {
@@ -84,11 +86,17 @@ class WatchlistFragment : BaseFragment() {
         }
     }
 
-    private fun fetchChartsInRealTime(charts: List<ChartWithQuote>) {
+    private fun fetchChartsInRealTime(charts: List<ChartWithQuote>? = null) {
         fetchJob?.cancel()
         fetchJob = viewLifecycleOwner.lifecycleScope.launchWhenStarted {
-            viewModel.fetchChartsInRealTime(charts).collect {
-                updateCharts(it)
+            charts?.let { _charts ->
+                viewModel.fetchChartsInRealTime(_charts).collect {
+                    updateCharts(it)
+                }
+            } ?: run {
+                viewModel.fetchChartsInRealTime().collect {
+                    updateCharts(it)
+                }
             }
         }
     }
@@ -102,7 +110,7 @@ class WatchlistFragment : BaseFragment() {
                 // TODO
             }
             is Resource.Error -> {
-                // TODO
+                binding.infoRetry.show()
             }
         }
     }

@@ -88,6 +88,11 @@ class QuoteDetailsFragment : BaseFragment() {
         initRecyclerView()
         initDetailsSheet()
         bindViewModel()
+
+        binding.infoRetry.setActionClickListener {
+            fetchQuoteInRealTime()
+            fetchChartInRealTime()
+        }
     }
 
     private fun initToolbar() {
@@ -236,40 +241,64 @@ class QuoteDetailsFragment : BaseFragment() {
         binding.changePercent.formatChangePercent(quote.changePercent)
     }
 
-    private fun fetchQuoteInRealTime(symbol: String, interval: Long) {
+    private fun fetchQuoteInRealTime(symbol: String? = null, interval: Long? = null) {
         fetchQuoteJob?.cancel()
         fetchQuoteJob = viewLifecycleOwner.lifecycleScope.launchWhenStarted {
-            viewModel.fetchQuoteInRealTime(symbol, interval).collect {
-                when (it) {
-                    is Resource.Success -> {
-                        updateFigures(it.data!!)
-                    }
-                    is Resource.Loading -> {
-                        // TODO
-                    }
-                    is Resource.Error -> {
-                        // TODO
-                    }
+            if (symbol != null && interval != null) {
+                viewModel.fetchQuoteInRealTime(symbol, interval).collect {
+                    updateQuote(it)
+                }
+            } else {
+                viewModel.fetchQuoteInRealTime().collect {
+                    updateQuote(it)
                 }
             }
         }
     }
 
-    private fun fetchChartInRealTime(symbol: String, chartPeriod: ChartPeriod, interval: Long) {
+    private fun updateQuote(quote: Resource<Quote>) {
+        when (quote) {
+            is Resource.Success -> {
+                updateFigures(quote.data!!)
+            }
+            is Resource.Loading -> {
+                // TODO
+            }
+            is Resource.Error -> {
+                binding.infoRetry.show()
+            }
+        }
+    }
+
+    private fun fetchChartInRealTime(
+        symbol: String? = null,
+        chartPeriod: ChartPeriod? = null,
+        interval: Long? = null
+    ) {
         fetchChartJob?.cancel()
         fetchChartJob = viewLifecycleOwner.lifecycleScope.launchWhenStarted {
-            viewModel.fetchChartInRealTime(symbol, chartPeriod, interval).collect {
-                when (it) {
-                    is Resource.Success -> {
-                        updateChart(it.data!!, chartPeriod)
-                    }
-                    is Resource.Loading -> {
-                        // TODO
-                    }
-                    is Resource.Error -> {
-                        // TODO
-                    }
+            if (symbol != null && chartPeriod != null && interval != null) {
+                viewModel.fetchChartInRealTime(symbol, chartPeriod, interval).collect {
+                    updateChart(it, chartPeriod)
                 }
+            } else {
+                viewModel.fetchChartInRealTime().collect {
+                    updateChart(it, viewModel.chartPeriod.value)
+                }
+            }
+        }
+    }
+
+    private fun updateChart(chart: Resource<Chart>, chartPeriod: ChartPeriod) {
+        when (chart) {
+            is Resource.Success -> {
+                updateChart(chart.data!!, chartPeriod)
+            }
+            is Resource.Loading -> {
+                // TODO
+            }
+            is Resource.Error -> {
+                binding.infoRetry.show()
             }
         }
     }

@@ -67,4 +67,7 @@
 
     <string name="dialog_credit_show_website">Show Website</string>
     <string name="dialog_credit_show_license">Show License</string>
+
+    <string name="network_retry_message">Something went wrong</string>
+    <string name="network_retry_action">Retry</string>
 </resources>

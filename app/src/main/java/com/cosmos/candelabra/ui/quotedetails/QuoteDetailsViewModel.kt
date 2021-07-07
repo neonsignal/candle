@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.transform
@@ -149,29 +150,35 @@ class QuoteDetailsViewModel @Inject constructor(
     }.shareIn(viewModelScope, SharingStarted.WhileSubscribed(), 1)
 
     fun fetchQuoteInRealTime(
-        symbol: String,
-        interval: Long,
+        symbol: String? = _symbol.value,
+        interval: Long? = _interval.value,
         coroutineContext: CoroutineContext = Dispatchers.IO
     ): Flow<Resource<Quote>> {
-        return yahooFinanceRepository.getQuoteInRealTime(
-            symbol,
-            interval,
-            coroutineContext = coroutineContext
-        )
+        if (symbol != null && interval != null) {
+            return yahooFinanceRepository.getQuoteInRealTime(
+                symbol,
+                interval,
+                coroutineContext = coroutineContext
+            )
+        }
+        return flow { emit(Resource.Error()) }
     }
 
     fun fetchChartInRealTime(
-        symbol: String,
-        chartPeriod: ChartPeriod,
-        interval: Long,
+        symbol: String? = _symbol.value,
+        chartPeriod: ChartPeriod = _chartPeriod.value,
+        interval: Long = _interval.value,
         coroutineContext: CoroutineContext = Dispatchers.IO
     ): Flow<Resource<Chart>> {
-        return yahooFinanceRepository.getChartInRealTime(
-            symbol,
-            chartPeriod,
-            interval,
-            coroutineContext
-        )
+        if (symbol != null) {
+            return yahooFinanceRepository.getChartInRealTime(
+                symbol,
+                chartPeriod,
+                interval,
+                coroutineContext
+            )
+        }
+        return flow { emit(Resource.Error()) }
     }
 
     fun setSymbol(symbol: String) {
