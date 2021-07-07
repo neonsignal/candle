@@ -101,6 +101,9 @@ class PreferencesFragment : PreferenceFragmentCompat() {
     }
 
     private fun openAbout() {
+        exitTransition = MaterialFadeThrough().apply {
+            duration = resources.getInteger(R.integer.motion_duration_large).toLong()
+        }
         findNavController().navigate(R.id.about)
     }
 }

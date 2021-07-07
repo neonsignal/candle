@@ -14,6 +14,7 @@ import com.cosmos.candelabra.databinding.FragmentAboutBinding
 import com.cosmos.candelabra.ui.base.BaseFragment
 import com.cosmos.candelabra.util.extension.openExternalLink
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.transition.MaterialFadeThrough
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -26,6 +27,13 @@ class AboutFragment : BaseFragment() {
     private val binding get() = _binding!!
 
     private lateinit var creditAdapter: CreditAdapter
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterTransition = MaterialFadeThrough().apply {
+            duration = resources.getInteger(R.integer.motion_duration_large).toLong()
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
