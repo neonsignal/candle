@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.findNavController
+import androidx.navigation.ui.setupWithNavController
 import com.cosmos.candelabra.databinding.ActivityMainBinding
 import com.cosmos.candelabra.ui.search.SearchFragmentDirections
 import com.cosmos.candelabra.util.extension.setNavigationBarColor
@@ -59,6 +60,7 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
     private fun initNavigation() {
         findNavController(R.id.fragment_container).run {
             addOnDestinationChangedListener(this@MainActivity)
+            binding.bottomNavigation.setupWithNavController(this)
         }
         binding.bottomNavigation.setOnItemSelectedListener {
             when (it.itemId) {
@@ -72,17 +74,17 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
 
     private fun openOverview() {
         resetTransitions()
-        findNavController(R.id.fragment_container).navigate(R.id.overview)
+        findNavController(R.id.fragment_container).navigate(R.id.openOverview)
     }
 
     private fun openWatchlist() {
         resetTransitions()
-        findNavController(R.id.fragment_container).navigate(R.id.watchlist)
+        findNavController(R.id.fragment_container).navigate(R.id.openWatchlist)
     }
 
     private fun openPreferences() {
         resetTransitions()
-        findNavController(R.id.fragment_container).navigate(R.id.preferences)
+        findNavController(R.id.fragment_container).navigate(R.id.openPreferences)
     }
 
     private fun openSearch() {

@@ -77,4 +77,19 @@
             android:defaultValue="@null"/>
     </action>
 
+    <action
+        android:id="@+id/openOverview"
+        app:destination="@id/overview"
+        app:popUpTo="@id/navigation_graph"/>
+
+    <action
+        android:id="@+id/openWatchlist"
+        app:destination="@id/watchlist"
+        app:popUpTo="@id/overview"/>
+
+    <action
+        android:id="@+id/openPreferences"
+        app:destination="@id/preferences"
+        app:popUpTo="@id/overview"/>
+
 </navigation>
