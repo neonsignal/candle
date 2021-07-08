@@ -22,4 +22,6 @@
     <color name="text_color_secondary">#80212121</color>
 
     <color name="quote_details_accent">@color/pink_300</color>
+
+    <color name="ic_launcher_background">#210021</color>
 </resources>
