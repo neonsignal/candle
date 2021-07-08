@@ -74,7 +74,7 @@
     <style name="Widget.Toolbar.Main" parent="Widget.MaterialComponents.Toolbar.Primary">
         <item name="materialThemeOverlay">@style/ThemeOverlay.App.Toolbar</item>
         <item name="titleTextAppearance">@style/TextAppearance.Toolbar.Title</item>
-        <item name="elevation">0dp</item>
+        <item name="android:elevation">0dp</item>
         <item name="titleCentered">true</item>
     </style>
 
