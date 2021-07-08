@@ -16,6 +16,7 @@ import com.cosmos.candelabra.data.model.CreditItem
 import com.cosmos.candelabra.databinding.FragmentAboutBinding
 import com.cosmos.candelabra.ui.base.BaseFragment
 import com.cosmos.candelabra.util.extension.openExternalLink
+import com.cosmos.candelabra.util.extension.themeColor
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialFadeThrough
 import kotlinx.coroutines.Dispatchers
@@ -109,6 +110,7 @@ class AboutFragment : BaseFragment() {
         binding.includeAppbar.toolbar.run {
             title = getString(R.string.about_fragment_title)
             setNavigationIcon(R.drawable.ic_arrow_back)
+            activity?.themeColor(R.attr.colorOnBackground)?.let { setNavigationIconTint(it) }
             setNavigationOnClickListener {
                 findNavController().navigateUp()
             }
