@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Candelabra</string>
+    <string name="app_name">Candle</string>
     <string name="app_description">Real-time stock market watcher</string>
     
     <string name="quote_change_pos">+%1$.2f</string>
