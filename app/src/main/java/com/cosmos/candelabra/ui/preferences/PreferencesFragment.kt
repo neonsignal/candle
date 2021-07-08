@@ -24,6 +24,11 @@ class PreferencesFragment : PreferenceFragmentCompat() {
     private var aboutPreference: Preference? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Theme doesn't reload properly when switching between light/dark mode
+        // due to SplashScreen API.
+        // Theme has to be set before starting the fragment as a workaround
+        activity?.setTheme(R.style.Theme_Candelabra)
+
         super.onCreate(savedInstanceState)
         enterTransition = MaterialFadeThrough().apply {
             duration = resources.getInteger(R.integer.motion_duration_large).toLong()
