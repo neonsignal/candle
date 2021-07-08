@@ -94,11 +94,14 @@ class QuoteDetailsFragment : BaseFragment() {
         try {
             val behavior = BottomSheetBehavior.from(binding.includeQuoteDetails.root)
 
-            ViewCompat.setOnApplyWindowInsetsListener(binding.includeQuoteDetails.root) { details, windowInsets ->
+            ViewCompat.setOnApplyWindowInsetsListener(
+                binding.includeQuoteDetails.root
+            ) { details, windowInsets ->
                 val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
                 val peekHeight = resources.getDimension(R.dimen.quote_details_peek_height)
 
                 details.updatePadding(bottom = insets.bottom)
+                binding.groupPeriod.updatePadding(bottom = insets.bottom)
 
                 behavior.peekHeight = (peekHeight + insets.bottom).toInt()
 
