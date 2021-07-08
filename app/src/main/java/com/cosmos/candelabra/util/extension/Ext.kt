@@ -54,7 +54,7 @@ fun Activity.setStatusBarTheme(light: Boolean) {
             appearance,
             WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
         )
-    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+    } else {
         val flags = if (light) {
             window.decorView.systemUiVisibility or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         } else {

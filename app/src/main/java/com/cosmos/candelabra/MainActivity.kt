@@ -2,7 +2,6 @@ package com.cosmos.candelabra
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
-import android.os.Build
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
@@ -156,9 +155,7 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
             }
             else -> {
                 uiViewModel.setNavigationVisibility(true)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    setStatusBarTheme(themeBoolean(android.R.attr.windowLightStatusBar))
-                }
+                setStatusBarTheme(themeBoolean(android.R.attr.windowLightStatusBar))
             }
         }
     }
