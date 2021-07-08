@@ -11,8 +11,8 @@
         <item name="colorSecondaryVariant">@color/pink_300</item>
         <item name="colorOnSecondary">@color/white</item>
 
-        <item name="android:statusBarColor">@color/background</item>
-        <item name="android:navigationBarColor">@color/background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
 
         <item name="materialCardViewStyle">@style/Widget.Card.Base</item>

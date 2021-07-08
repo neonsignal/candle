@@ -6,9 +6,11 @@
     android:layout_height="match_parent"
     xmlns:tools="http://schemas.android.com/tools"
     android:background="@color/quote_details_accent"
-    android:transitionName="@string/quote_card_detail_transition_name">
+    android:transitionName="@string/quote_card_detail_transition_name"
+    android:fitsSystemWindows="false">
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/layout_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 

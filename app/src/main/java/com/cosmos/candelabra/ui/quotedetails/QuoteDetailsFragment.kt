@@ -6,6 +6,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.lifecycleScope
@@ -76,6 +79,35 @@ class QuoteDetailsFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val contentView = if (isPortrait()) binding.layoutContent else binding.root
+        contentView?.let {
+            ViewCompat.setOnApplyWindowInsetsListener(it) { root, windowInsets ->
+                val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+
+                root.updatePadding(left = insets.left, top = insets.top, right = insets.right)
+
+                windowInsets
+            }
+        }
+
+        try {
+            val behavior = BottomSheetBehavior.from(binding.includeQuoteDetails.root)
+
+            ViewCompat.setOnApplyWindowInsetsListener(binding.includeQuoteDetails.root) { details, windowInsets ->
+                val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+                val peekHeight = resources.getDimension(R.dimen.quote_details_peek_height)
+
+                details.updatePadding(bottom = insets.bottom)
+
+                behavior.peekHeight = (peekHeight + insets.bottom).toInt()
+
+                windowInsets
+            }
+        } catch (ignore: IllegalArgumentException) {
+
+        }
+
         binding.price.setCharacterLists(TickerUtils.provideNumberList())
         binding.change.setCharacterLists(TickerUtils.provideNumberList())
         binding.changePercent.setCharacterLists(TickerUtils.provideNumberList())

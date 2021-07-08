@@ -7,7 +7,8 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
@@ -15,11 +16,8 @@ import androidx.navigation.findNavController
 import androidx.navigation.ui.setupWithNavController
 import com.cosmos.candelabra.databinding.ActivityMainBinding
 import com.cosmos.candelabra.ui.search.SearchFragmentDirections
-import com.cosmos.candelabra.util.extension.setNavigationBarColor
-import com.cosmos.candelabra.util.extension.setStatusBarColor
 import com.cosmos.candelabra.util.extension.setStatusBarTheme
 import com.cosmos.candelabra.util.extension.themeBoolean
-import com.cosmos.candelabra.util.extension.themeColor
 import com.google.android.material.transition.MaterialElevationScale
 import com.google.android.material.transition.MaterialFadeThrough
 import dagger.hilt.android.AndroidEntryPoint
@@ -39,8 +37,15 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.bottomAppBar) { _, windowInsets ->
+            windowInsets
+        }
 
         bindViewModel()
         binding.fabAdd.setOnClickListener { openSearch() }
@@ -128,14 +133,6 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
         }
     }
 
-    private fun resetSystemUi() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            setStatusBarTheme(themeBoolean(android.R.attr.windowLightStatusBar))
-        }
-        setStatusBarColor(themeColor(android.R.attr.statusBarColor))
-        setNavigationBarColor(themeColor(android.R.attr.navigationBarColor))
-    }
-
     private fun resetTransitions() {
         currentNavigationFragment?.apply {
             exitTransition = MaterialFadeThrough().apply {
@@ -147,26 +144,21 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
     override fun onDestinationChanged(
         controller: NavController,
         destination: NavDestination,
-        arguments: Bundle?
+        arguments: Bundle?,
     ) {
         when (destination.id) {
-            R.id.search -> {
+            R.id.search, R.id.about -> {
                 uiViewModel.setNavigationVisibility(false)
-                resetSystemUi()
             }
             R.id.quote_details -> {
                 uiViewModel.setNavigationVisibility(false)
-                val accentColor = ContextCompat.getColor(this, R.color.quote_details_accent)
                 setStatusBarTheme(false)
-                setStatusBarColor(accentColor)
-                setNavigationBarColor(accentColor)
-            }
-            R.id.about -> {
-                uiViewModel.setNavigationVisibility(false)
             }
             else -> {
                 uiViewModel.setNavigationVisibility(true)
-                resetSystemUi()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    setStatusBarTheme(themeBoolean(android.R.attr.windowLightStatusBar))
+                }
             }
         }
     }

@@ -38,6 +38,8 @@ class PreferencesFragment : PreferenceFragmentCompat() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        view.fitsSystemWindows = true
+
         postponeEnterTransition()
         view.doOnPreDraw { startPostponedEnterTransition() }
 
