@@ -1,3 +1,8 @@
+# 0.1.2 - 2021/07/12
+
+### Fixed
+- Charts animation
+
 # 0.1.1 - 2021/07/09
 
 ### Removed
