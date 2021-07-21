@@ -1,3 +1,11 @@
+# 0.1.3 - 2021/07/21
+
+### Fixed
+- Some API errors
+
+### Changed
+- Various UI elements
+
 # 0.1.2 - 2021/07/12
 
 ### Fixed
