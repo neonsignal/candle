@@ -64,6 +64,17 @@
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"/>
 
+            <TextView
+                android:id="@+id/no_data"
+                style="@style/Widget.Quote.Watchlist.NoData"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="@id/chart_prices"
+                app:layout_constraintEnd_toEndOf="@id/chart_prices"
+                app:layout_constraintTop_toTopOf="@id/chart_prices"
+                app:layout_constraintBottom_toBottomOf="@id/chart_prices"
+                android:text="@string/chart_no_data"/>
+
             <com.robinhood.ticker.TickerView
                 android:id="@+id/price"
                 style="@style/Widget.Quote.Watchlist.Price"
