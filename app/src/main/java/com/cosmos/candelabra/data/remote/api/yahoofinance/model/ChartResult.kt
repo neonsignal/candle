@@ -9,7 +9,7 @@ data class ChartResult(
     val meta: Meta,
 
     @Json(name = "timestamp")
-    val timestamp: List<Long>,
+    val timestamp: List<Long> = listOf(),
 
     @Json(name = "indicators")
     val indicators: Indicators
