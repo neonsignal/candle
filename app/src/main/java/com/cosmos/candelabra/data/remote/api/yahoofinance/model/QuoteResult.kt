@@ -62,26 +62,23 @@ data class QuoteResult(
     @Json(name = "tradeable")
     val tradeable: Boolean,
 
-    @Json(name = "financialCurrency")
-    val financialCurrency: String,
-
     @Json(name = "fiftyTwoWeekLowChange")
-    val fiftyTwoWeekLowChange: Double,
+    val fiftyTwoWeekLowChange: Double?,
 
     @Json(name = "fiftyTwoWeekLowChangePercent")
-    val fiftyTwoWeekLowChangePercent: Double,
+    val fiftyTwoWeekLowChangePercent: Double?,
 
     @Json(name = "fiftyTwoWeekHighChange")
-    val fiftyTwoWeekHighChange: Double,
+    val fiftyTwoWeekHighChange: Double?,
 
     @Json(name = "fiftyTwoWeekHighChangePercent")
-    val fiftyTwoWeekHighChangePercent: Double,
+    val fiftyTwoWeekHighChangePercent: Double?,
 
     @Json(name = "fiftyTwoWeekLow")
-    val fiftyTwoWeekLow: Double,
+    val fiftyTwoWeekLow: Double?,
 
     @Json(name = "fiftyTwoWeekHigh")
-    val fiftyTwoWeekHigh: Double,
+    val fiftyTwoWeekHigh: Double?,
 
     @Json(name = "dividendDate")
     val dividendDate: Long?,
@@ -93,25 +90,25 @@ data class QuoteResult(
     val trailingAnnualDividendRate: Double?,
 
     @Json(name = "fiftyDayAverage")
-    val fiftyDayAverage: Double,
+    val fiftyDayAverage: Double?,
 
     @Json(name = "fiftyDayAverageChange")
-    val fiftyDayAverageChange: Double,
+    val fiftyDayAverageChange: Double?,
 
     @Json(name = "fiftyDayAverageChangePercent")
-    val fiftyDayAverageChangePercent: Double,
+    val fiftyDayAverageChangePercent: Double?,
 
     @Json(name = "twoHundredDayAverage")
-    val twoHundredDayAverage: Double,
+    val twoHundredDayAverage: Double?,
 
     @Json(name = "twoHundredDayAverageChange")
-    val twoHundredDayAverageChange: Double,
+    val twoHundredDayAverageChange: Double?,
 
     @Json(name = "twoHundredDayAverageChangePercent")
-    val twoHundredDayAverageChangePercent: Double,
+    val twoHundredDayAverageChangePercent: Double?,
 
     @Json(name = "marketCap")
-    val marketCap: Long,
+    val marketCap: Long?,
 
     @Json(name = "symbol")
     val symbol: String
