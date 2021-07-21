@@ -88,7 +88,9 @@
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="TextAppearance.Toolbar.Subtitle" parent="TextAppearance.MaterialComponents.Caption"/>
+    <style name="TextAppearance.Toolbar.Subtitle" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:textAlignment">center</item>
+    </style>
 
     <style name="Widget.Card.Base" parent="Widget.MaterialComponents.CardView">
         <item name="cardElevation">@dimen/card_elevation</item>

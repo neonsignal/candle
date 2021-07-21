@@ -47,25 +47,26 @@
 
         <TextView
             android:id="@+id/symbol"
+            style="@style/TextAppearance.Toolbar.Title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toTopOf="@id/name"
-            android:textAppearance="@style/TextAppearance.Toolbar.Title"
             android:textColor="@color/white"
             tools:text="AAPL"/>
 
         <TextView
             android:id="@+id/name"
+            style="@style/TextAppearance.Toolbar.Subtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/symbol"
             app:layout_constraintBottom_toBottomOf="@id/guideline_app_bar"
-            android:textAppearance="@style/TextAppearance.Toolbar.Subtitle"
+            android:paddingHorizontal="32dp"
             android:textColor="@color/white_65"
             tools:text="Apple Inc."/>
 
