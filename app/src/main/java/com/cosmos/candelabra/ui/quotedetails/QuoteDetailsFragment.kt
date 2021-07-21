@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.asLiveData
@@ -156,6 +157,7 @@ class QuoteDetailsFragment : BaseFragment() {
         }
 
         binding.chartPrices.apply {
+            setNoDataText("")
             setDrawGridBackground(false)
             setDrawBorders(false)
             setViewPortOffsets(0F, 0F, 0F, 0F)
@@ -267,6 +269,8 @@ class QuoteDetailsFragment : BaseFragment() {
             invalidate()
             animateX(500)
         }
+
+        binding.noData.isVisible = chart.prices.size <= 1
     }
 
     private fun updateFigures(quote: Quote) {

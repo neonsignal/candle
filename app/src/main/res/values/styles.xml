@@ -44,6 +44,11 @@
         <item name="android:textColor">@color/white_65</item>
     </style>
 
+    <style name="Widget.Quote.Watchlist.NoData" parent="Widget.Quote.Watchlist.Base">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
     <!-- Search -->
 
     <style name="Widget.Search.Base" parent="Widget.MaterialComponents.TextView">
@@ -153,6 +158,10 @@
 
     <style name="Widget.Quote.Details.Price" parent="Widget.MaterialComponents.TextView">
         <item name="android:textSize">36sp</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Widget.Quote.Details.NoData" parent="Widget.MaterialComponents.TextView">
         <item name="android:textColor">@color/white</item>
     </style>
 

@@ -46,7 +46,9 @@
     <string name="chart_period_ytd">YTD</string>
     <string name="chart_period_year_1">1Y</string>
     <string name="chart_period_max">MAX</string>
-    
+
+    <string name="chart_no_data">No chart data available</string>
+
     <string name="quote_card_transition_name">quote_card_%1$s</string>
     <string name="quote_card_detail_transition_name">quote_card_detail</string>
 

@@ -4,6 +4,7 @@ import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -87,6 +88,7 @@ class WatchlistAdapter(
             val lineData = LineData(dataSet)
 
             binding.chartPrices.apply {
+                setNoDataText("")
                 setDrawGridBackground(false)
                 setDrawBorders(false)
                 setPinchZoom(false)
@@ -139,6 +141,8 @@ class WatchlistAdapter(
                 invalidate()
                 animateX(500)
             }
+
+            binding.noData.isVisible = chart.chart.prices.size <= 1
         }
 
         private fun updateFigures(chart: ChartWithQuote) {
