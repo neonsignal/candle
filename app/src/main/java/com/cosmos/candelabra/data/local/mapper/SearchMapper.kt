@@ -2,16 +2,16 @@ package com.cosmos.candelabra.data.local.mapper
 
 import com.cosmos.candelabra.data.model.QuoteType
 import com.cosmos.candelabra.data.model.SearchItem
+import com.cosmos.candelabra.data.remote.api.autoc.model.Result
 import com.cosmos.candelabra.data.remote.api.yahoofinance.model.Search
 import com.cosmos.candelabra.data.remote.api.yahoofinance.model.SearchQuote
-import com.cosmos.candelabra.data.remote.api.yimg.model.Result
 import java.util.Locale
 
-typealias SearchYimg = com.cosmos.candelabra.data.remote.api.yimg.model.Search
+typealias SearchAutoc = com.cosmos.candelabra.data.remote.api.autoc.model.Search
 
 object SearchMapper {
 
-    fun dataToEntities(data: SearchYimg): List<SearchItem> {
+    fun dataToEntities(data: SearchAutoc): List<SearchItem> {
         return data.resultSet.result.map { dataToEntity(it) }
     }
 

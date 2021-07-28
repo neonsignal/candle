@@ -1,4 +1,4 @@
-package com.cosmos.candelabra.data.remote.api.yimg.model
+package com.cosmos.candelabra.data.remote.api.autoc.model
 
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
