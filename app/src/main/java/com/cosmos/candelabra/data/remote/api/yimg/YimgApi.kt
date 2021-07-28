@@ -6,10 +6,10 @@ import retrofit2.http.Query
 
 interface YimgApi {
 
-    @GET("/autoc.finance.yahoo.com/autoc?region=US&lang=en-US")
+    @GET("/autoc?region=US&lang=en-US")
     suspend fun search(@Query("query") query: String): Search
 
     companion object {
-        const val BASE_URL = "https://s.yimg.com/"
+        const val BASE_URL = "https://autoc.finance.yahoo.com/"
     }
 }
