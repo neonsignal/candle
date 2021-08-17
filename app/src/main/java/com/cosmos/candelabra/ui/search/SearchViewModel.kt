@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.cosmos.candelabra.data.local.mapper.SearchMapper
 import com.cosmos.candelabra.data.model.Resource
 import com.cosmos.candelabra.data.model.SearchItem
-import com.cosmos.candelabra.data.repository.AutocRepository
+import com.cosmos.candelabra.data.repository.YahooFinanceRepository
 import com.cosmos.candelabra.util.extension.updateValue
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
@@ -20,7 +20,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    private val autocRepository: AutocRepository
+    private val yahooFinanceRepository: YahooFinanceRepository
 ) : ViewModel() {
 
     private val _query: MutableStateFlow<String?> = MutableStateFlow(null)
@@ -28,7 +28,7 @@ class SearchViewModel @Inject constructor(
 
     val items: Flow<Resource<List<SearchItem>>> = _query.transform { query ->
         if (!query.isNullOrBlank()) {
-            autocRepository.search(query).collect { emit(it) }
+            yahooFinanceRepository.search(query).collect { emit(it) }
         }
     }.map {
         when (it) {
