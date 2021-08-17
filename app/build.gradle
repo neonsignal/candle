@@ -80,6 +80,8 @@ dependencies {
 
     implementation "androidx.datastore:datastore-preferences:$datastore"
 
+    implementation "androidx.core:core-splashscreen:$splashscreen"
+
     implementation "com.google.android.material:material:$material"
 
     implementation "com.squareup.retrofit2:retrofit:$retrofit"
