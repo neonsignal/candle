@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Candle</string>
     <string name="app_description">Real-time stock market watcher</string>
-    
+
     <string name="quote_change_pos">+%1$.2f</string>
     <string name="quote_change_neg">%1$.2f</string>
 
@@ -34,7 +34,7 @@
     <string name="quote_details_dividend_date">Dividend Date</string>
 
     <string name="date_format_long">MMM dd, yyyy</string>
-    
+
     <string name="number_format_thousands">%1$.2fK</string>
     <string name="number_format_millions">%1$.2fM</string>
     <string name="number_format_billions">%1$.2fB</string>
@@ -49,8 +49,8 @@
 
     <string name="chart_no_data">No chart data available</string>
 
-    <string name="quote_card_transition_name">quote_card_%1$s</string>
-    <string name="quote_card_detail_transition_name">quote_card_detail</string>
+    <string name="quote_card_transition_name" translatable="false">quote_card_%1$s</string>
+    <string name="quote_card_detail_transition_name" translatable="false">quote_card_detail</string>
 
     <string name="preferences_section_ui">UI</string>
     <string name="preferences_section_misc">Misc.</string>
@@ -64,6 +64,7 @@
 
     <string name="about_section_credits">Credits</string>
     <string name="about_section_libraries">Libraries</string>
+    <string name="about_section_contributors">Contributors</string>
 
     <string name="dialog_night_mode_title">Theme</string>
 
@@ -72,4 +73,6 @@
 
     <string name="network_retry_message">Something went wrong</string>
     <string name="network_retry_action">Retry</string>
+
+    <string name="contributor_sguinetti_description">Spanish translation</string>
 </resources>
