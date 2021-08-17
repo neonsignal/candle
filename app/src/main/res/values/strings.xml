@@ -64,6 +64,7 @@
 
     <string name="about_section_credits">Credits</string>
     <string name="about_section_libraries">Libraries</string>
+    <string name="about_section_contributors">Contributors</string>
 
     <string name="dialog_night_mode_title">Theme</string>
 
@@ -72,4 +73,6 @@
 
     <string name="network_retry_message">Something went wrong</string>
     <string name="network_retry_action">Retry</string>
+
+    <string name="contributor_sguinetti_description">Spanish translation</string>
 </resources>

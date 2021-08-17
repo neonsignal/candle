@@ -81,6 +81,8 @@ class AboutFragment : BaseFragment() {
                     addAll(CREDITS.sortedBy { it.title })
                     add(CreditItem.Section(R.string.about_section_libraries))
                     addAll(LIBRARIES.sortedBy { it.title })
+                    add(CreditItem.Section(R.string.about_section_contributors))
+                    addAll(CONTRIBUTORS.sortedBy { it.name })
                 }
             }
             creditAdapter.submitList(items)
@@ -208,6 +210,17 @@ class AboutFragment : BaseFragment() {
                     CreditItem.Credit.LicenseType.APACHE_V2,
                     "https://github.com/robinhood/ticker/blob/master/LICENSE.txt"
                 ),
+            )
+        }
+
+        private val CONTRIBUTORS: List<CreditItem.Contributor> by lazy {
+            listOf(
+                CreditItem.Contributor(
+                    "Diego Sanguinetti",
+                    "@sguinetti",
+                    R.string.contributor_sguinetti_description,
+                    "https://gitlab.com/sguinetti"
+                )
             )
         }
     }
