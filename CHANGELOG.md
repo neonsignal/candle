@@ -1,3 +1,12 @@
+# 0.1.5 - 2021/08/17
+
+### Added
+- Splashscreen
+- Spanish translation (thanks to @sguinetti)
+
+### Fixed
+- Search (again)
+
 # 0.1.4 - 2021/07/28
 
 ### Fixed
