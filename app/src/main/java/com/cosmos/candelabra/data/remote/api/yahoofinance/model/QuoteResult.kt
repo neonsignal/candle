@@ -24,7 +24,7 @@ data class QuoteResult(
     val shortName: String,
 
     @Json(name = "longName")
-    val longName: String,
+    val longName: String?,
 
     @Json(name = "gmtOffSetMilliseconds")
     val gmtOffSetMilliseconds: Long,
