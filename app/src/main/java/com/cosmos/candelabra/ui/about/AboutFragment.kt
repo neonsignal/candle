@@ -220,6 +220,12 @@ class AboutFragment : BaseFragment() {
                     "@sguinetti",
                     R.string.contributor_sguinetti_description,
                     "https://gitlab.com/sguinetti"
+                ),
+                CreditItem.Contributor(
+                    "Austin Huang",
+                    "@austinhuang0131",
+                    R.string.contributor_austinhuang_description,
+                    "https://austinhuang.me"
                 )
             )
         }
