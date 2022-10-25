@@ -1,0 +1,79 @@
+<resources>
+    <string name="app_name">Candle</string>
+    <string name="app_description">Sanntidsaksjemarkedsinfo</string>
+
+    <string name="quote_change_pos">+%1$.2f</string>
+    <string name="quote_change_neg">%1$.2f</string>
+
+    <string name="quote_change_percent_pos">+%1$.2f%%</string>
+    <string name="quote_change_percent_neg">%1$.2f%%</string>
+
+    <string name="overview_fragment_title">Oversikt</string>
+    <string name="watchlist_fragment_title">Oppsynsliste</string>
+    <string name="preferences_fragment_title">Innstillinger</string>
+    <string name="about_fragment_title">Om</string>
+
+    <string name="quote_type_equity">Egenkaptial</string>
+    <string name="quote_type_etf">Børsnotert fond</string>
+    <string name="quote_type_currency">Valuta</string>
+
+    <string name="search_hint">Søk</string>
+
+    <string name="chart_label_years">YYYY</string>
+    <string name="chart_label_days">dd/MM</string>
+    <string name="chart_label_hours">hh:mm</string>
+
+    <string name="quote_details_open">Åpen</string>
+    <string name="quote_details_day_range">Dagsspenn</string>
+    <string name="quote_details_ftw_range">52-ukesspenn</string>
+    <string name="quote_details_volume">Volum</string>
+    <string name="quote_details_market_cap">Børsverdi</string>
+    <string name="quote_details_pe_ratio">P/E-forhold</string>
+    <string name="quote_details_earnings_date">Fortjenestedato</string>
+    <string name="quote_details_dividend_rate">Utbytteforhold</string>
+    <string name="quote_details_dividend_date">Utbyttedato</string>
+
+    <string name="date_format_long">MMM dd, yyyy</string>
+
+    <string name="number_format_thousands">%1$.2fK</string>
+    <string name="number_format_millions">%1$.2fM</string>
+    <string name="number_format_billions">%1$.2fB</string>
+    <string name="number_format_trillions">%1$.2fT</string>
+
+    <string name="chart_period_day_1">1D</string>
+    <string name="chart_period_week_2">2U</string>
+    <string name="chart_period_month_1">1M</string>
+    <string name="chart_period_ytd">HIÅ</string>
+    <string name="chart_period_year_1">1Å</string>
+    <string name="chart_period_max">Maks</string>
+
+    <string name="chart_no_data">Ingen tilgjengelig data</string>
+
+    <string name="quote_card_transition_name" translatable="false">quote_card_%1$s</string>
+    <string name="quote_card_detail_transition_name" translatable="false">quote_card_detail</string>
+
+    <string name="preferences_section_ui">Grensesnitt</string>
+    <string name="preferences_section_misc">Ymse</string>
+
+    <string name="preference_night_mode">Drakt</string>
+    <string name="preference_night_mode_light">Lys</string>
+    <string name="preference_night_mode_dark">Mørk</string>
+    <string name="preference_night_mode_system">System</string>
+
+    <string name="preference_about">Om</string>
+
+    <string name="about_section_credits">Æreshenvisninger</string>
+    <string name="about_section_libraries">Biblioteker</string>
+    <string name="about_section_contributors">Bidragsytere</string>
+
+    <string name="dialog_night_mode_title">Drakt</string>
+
+    <string name="dialog_credit_show_website">Vis nettside</string>
+    <string name="dialog_credit_show_license">Vis lisens</string>
+
+    <string name="network_retry_message">Noe gikk galt</string>
+    <string name="network_retry_action">Prøv igjen</string>
+
+    <string name="contributor_sguinetti_description">Spansk oversettelse</string>
+</resources>
+
