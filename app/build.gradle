@@ -10,7 +10,11 @@ plugins {
 def keystorePropertiesFile = rootProject.file("keystore.properties")
 def keystoreProperties = new Properties()
 
-keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+} else {
+    keystoreProperties['storeFile'] = 'keystore.jks'
+}
 
 android {
     compileSdkVersion 33
@@ -58,8 +62,6 @@ android {
 }
 
 dependencies {
-    implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin"
-
     implementation "com.google.dagger:hilt-android:$hiltGradlePlugin"
     kapt "com.google.dagger:hilt-android-compiler:$hiltGradlePlugin"
 
