@@ -14,11 +14,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
-import kotlin.coroutines.CoroutineContext
 
 @HiltViewModel
 class OverviewViewModel @Inject constructor(
-    private val stockDatabase: StockDatabase,
+    stockDatabase: StockDatabase,
     private val yahooFinanceRepository: YahooFinanceRepository
 ) : ViewModel() {
 
@@ -32,23 +31,15 @@ class OverviewViewModel @Inject constructor(
 
     fun fetchQuotesInRealTime(
         quotes: List<Quote>? = userQuotes.value,
-        interval: Long = DEFAULT_INTERVAL,
-        coroutineContext: CoroutineContext = Dispatchers.IO
+        interval: Long = DEFAULT_INTERVAL
     ): Flow<Resource<List<Quote>>> {
         quotes?.let { _quotes ->
             return yahooFinanceRepository.getQuotesInRealTime(
                 _quotes,
-                interval,
-                coroutineContext = coroutineContext
+                interval
             )
         }
         return flow { emit(Resource.Error()) }
-    }
-
-    private suspend fun updateQuotes(quotes: List<Quote>) {
-        quotes.forEach {
-            stockDatabase.quoteDao().update(it)
-        }
     }
 
     companion object {

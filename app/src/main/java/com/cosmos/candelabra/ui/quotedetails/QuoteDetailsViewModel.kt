@@ -20,7 +20,6 @@ import com.cosmos.candelabra.util.extension.formatDate
 import com.cosmos.candelabra.util.extension.updateValue
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -32,7 +31,6 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.coroutines.CoroutineContext
 
 @HiltViewModel
 class QuoteDetailsViewModel @Inject constructor(
@@ -151,14 +149,12 @@ class QuoteDetailsViewModel @Inject constructor(
 
     fun fetchQuoteInRealTime(
         symbol: String? = _symbol.value,
-        interval: Long? = _interval.value,
-        coroutineContext: CoroutineContext = Dispatchers.IO
+        interval: Long? = _interval.value
     ): Flow<Resource<Quote>> {
         if (symbol != null && interval != null) {
             return yahooFinanceRepository.getQuoteInRealTime(
                 symbol,
-                interval,
-                coroutineContext = coroutineContext
+                interval
             )
         }
         return flow { emit(Resource.Error()) }
@@ -168,14 +164,12 @@ class QuoteDetailsViewModel @Inject constructor(
         symbol: String? = _symbol.value,
         chartPeriod: ChartPeriod = _chartPeriod.value,
         interval: Long = _interval.value,
-        coroutineContext: CoroutineContext = Dispatchers.IO
     ): Flow<Resource<Chart>> {
         if (symbol != null) {
             return yahooFinanceRepository.getChartInRealTime(
                 symbol,
                 chartPeriod,
-                interval,
-                coroutineContext
+                interval
             )
         }
         return flow { emit(Resource.Error()) }
@@ -183,10 +177,6 @@ class QuoteDetailsViewModel @Inject constructor(
 
     fun setSymbol(symbol: String) {
         _symbol.updateValue(symbol)
-    }
-
-    fun setInterval(interval: Long) {
-        _interval.updateValue(interval)
     }
 
     fun setPeriod(period: ChartPeriod) {

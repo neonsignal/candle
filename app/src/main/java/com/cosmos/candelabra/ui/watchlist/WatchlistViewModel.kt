@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
-import kotlin.coroutines.CoroutineContext
 
 @HiltViewModel
 class WatchlistViewModel @Inject constructor(
@@ -46,15 +45,13 @@ class WatchlistViewModel @Inject constructor(
     fun fetchChartsInRealTime(
         charts: List<ChartWithQuote>? = userCharts.value,
         chartPeriod: ChartPeriod = DEFAULT_PERIOD,
-        interval: Long = DEFAULT_INTERVAL,
-        coroutineContext: CoroutineContext = Dispatchers.IO
+        interval: Long = DEFAULT_INTERVAL
     ): Flow<Resource<List<ChartWithQuote>>> {
         charts?.let { _charts ->
             return yahooFinanceRepository.getChartsInRealTime(
                 _charts,
                 chartPeriod,
-                interval,
-                coroutineContext = coroutineContext
+                interval
             )
         }
         return flow { emit(Resource.Error()) }

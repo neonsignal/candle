@@ -13,51 +13,41 @@ import com.cosmos.candelabra.data.remote.api.yahoofinance.YahooFinanceApi
 import com.cosmos.candelabra.data.remote.api.yahoofinance.model.Charts
 import com.cosmos.candelabra.data.remote.api.yahoofinance.model.Quotes
 import com.cosmos.candelabra.data.remote.api.yahoofinance.model.Search
+import com.cosmos.candelabra.di.CoroutinesScopesModule.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import java.util.Collections
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.coroutines.CoroutineContext
 
 @Singleton
 class YahooFinanceRepository @Inject constructor(
     private val yahooFinanceApi: YahooFinanceApi,
-    private val stockDatabase: StockDatabase
+    private val stockDatabase: StockDatabase,
+    private val quoteMapper: QuoteMapper,
+    private val chartMapper: ChartMapper,
+    @ApplicationScope private val appScope: CoroutineScope
 ) : BaseRepository() {
 
-    fun getQuote(symbol: String): Flow<Resource<Quotes>> {
-        return getQuotes(Collections.singletonList(symbol))
-    }
-
-    suspend fun getQuoteSync(symbol: String): Resource<Quotes> {
+    private suspend fun getQuoteSync(symbol: String): Resource<Quotes> {
         return getQuotesSync(Collections.singletonList(symbol))
     }
 
-    fun getQuotes(symbols: List<String>): Flow<Resource<Quotes>> {
-        val symbolsQuery = symbols.joinToString(",")
-        return safeApiCall { yahooFinanceApi.getQuotes(symbolsQuery) }
-    }
-
-    suspend fun getQuotesSync(symbols: List<String>): Resource<Quotes> {
+    private suspend fun getQuotesSync(symbols: List<String>): Resource<Quotes> {
         val symbolsQuery = symbols.joinToString(",")
         return safeApiCallSync { yahooFinanceApi.getQuotes(symbolsQuery) }
     }
 
     fun getQuoteInRealTime(
         symbol: String,
-        interval: Long,
-        externalScope: CoroutineScope = GlobalScope,
-        coroutineContext: CoroutineContext = Dispatchers.IO
+        interval: Long
     ): Flow<Resource<Quote>> = flow {
         do {
             var tradeable = false
@@ -72,33 +62,31 @@ class YahooFinanceRepository @Inject constructor(
                         return@flow
                     }
 
-                    val data = QuoteMapper.dataToEntity(quotesResult)
+                    val data = quoteMapper.dataToEntity(quotesResult)
 
                     emit(Resource.Success(data))
 
                     // Check if at least one quote is tradeable (i.e. market is open)
                     tradeable = (quotesResult.marketState == MarketState.REGULAR.value)
                 }
-                is Resource.Loading -> emit(Resource.Loading<Quote>())
+                is Resource.Loading -> emit(Resource.Loading())
                 is Resource.Error -> {
-                    emit(Resource.Error<Quote>(result.message, result.code))
+                    emit(Resource.Error(result.message, result.code))
                 }
             }
 
             delay(interval)
         } while (result is Resource.Success && tradeable)
-    }.flowOn(coroutineContext)
+    }
 
     fun getQuotesInRealTime(
         quotes: List<Quote>,
-        interval: Long,
-        externalScope: CoroutineScope = GlobalScope,
-        coroutineContext: CoroutineContext = Dispatchers.IO
+        interval: Long
     ): Flow<Resource<List<Quote>>> = flow {
         val symbols = quotes.map { it.symbol }
 
         if (symbols.isEmpty()) {
-            emit(Resource.Success<List<Quote>>(emptyList()))
+            emit(Resource.Success(emptyList()))
             return@flow
         }
 
@@ -109,9 +97,9 @@ class YahooFinanceRepository @Inject constructor(
             when (result) {
                 is Resource.Success -> {
                     val quotesResult = result.data!!.quoteResponse.result
-                    val data = QuoteMapper.dataToEntities(quotesResult)
+                    val data = quoteMapper.dataToEntities(quotesResult)
 
-                    externalScope.launch(coroutineContext) {
+                    appScope.launch {
                         data.forEach {
                             stockDatabase.quoteDao().update(it)
                         }
@@ -124,23 +112,17 @@ class YahooFinanceRepository @Inject constructor(
                         it.marketState == MarketState.REGULAR.value
                     } != null
                 }
-                is Resource.Loading -> emit(Resource.Loading<List<Quote>>())
+                is Resource.Loading -> emit(Resource.Loading())
                 is Resource.Error -> {
-                    emit(Resource.Error<List<Quote>>(result.message, result.code))
+                    emit(Resource.Error(result.message, result.code))
                 }
             }
 
             delay(interval)
         } while (result is Resource.Success && tradeable)
-    }.flowOn(coroutineContext)
-
-    fun getChart(symbol: String, chartPeriod: ChartPeriod): Flow<Resource<Charts>> {
-        return safeApiCall {
-            yahooFinanceApi.getChart(symbol, chartPeriod.range, chartPeriod.interval)
-        }
     }
 
-    suspend fun getChartSync(symbol: String, chartPeriod: ChartPeriod): Resource<Charts> {
+    private suspend fun getChartSync(symbol: String, chartPeriod: ChartPeriod): Resource<Charts> {
         return safeApiCallSync {
             yahooFinanceApi.getChart(symbol, chartPeriod.range, chartPeriod.interval)
         }
@@ -149,8 +131,7 @@ class YahooFinanceRepository @Inject constructor(
     fun getChartInRealTime(
         symbol: String,
         chartPeriod: ChartPeriod,
-        interval: Long,
-        coroutineContext: CoroutineContext = Dispatchers.IO
+        interval: Long
     ): Flow<Resource<Chart>> = flow {
         do {
             var tradeable = false
@@ -158,7 +139,7 @@ class YahooFinanceRepository @Inject constructor(
 
             when (result) {
                 is Resource.Success -> {
-                    val data = ChartMapper.dataToEntity(result.data!!)
+                    val data = chartMapper.dataToEntity(result.data!!)
 
                     if (data == null) {
                         emit(Resource.Error())
@@ -170,32 +151,30 @@ class YahooFinanceRepository @Inject constructor(
                     tradeable = result.data.chart.result.first().meta.currentTradingPeriod.regular
                         .inPeriod
                 }
-                is Resource.Loading -> emit(Resource.Loading<Chart>())
+                is Resource.Loading -> emit(Resource.Loading())
                 is Resource.Error -> {
-                    emit(Resource.Error<Chart>(result.message, result.code))
+                    emit(Resource.Error(result.message, result.code))
                 }
             }
 
             delay(interval)
         } while (result is Resource.Success && tradeable)
-    }.flowOn(coroutineContext)
+    }
 
     fun getChartsInRealTime(
         charts: List<ChartWithQuote>,
         chartPeriod: ChartPeriod,
-        interval: Long,
-        externalScope: CoroutineScope = GlobalScope,
-        coroutineContext: CoroutineContext = Dispatchers.IO
+        interval: Long
     ): Flow<Resource<List<ChartWithQuote>>> = flow {
         val symbols = charts.map { it.chart.symbol }
 
         if (symbols.isEmpty()) {
-            emit(Resource.Success<List<ChartWithQuote>>(emptyList()))
+            emit(Resource.Success(emptyList()))
             return@flow
         }
 
         do {
-            val apiScope = CoroutineScope(coroutineContext)
+            val apiScope = CoroutineScope(SupervisorJob())
 
             // Fetch data for all quotes
             val quotesDataAsync = apiScope.async { getQuotesSync(symbols) }
@@ -217,10 +196,10 @@ class YahooFinanceRepository @Inject constructor(
             when (quotesData) {
                 is Resource.Success -> {
                     val quotesResult = quotesData.data!!.quoteResponse.result
-                    val quoteEntities = QuoteMapper.dataToEntities(quotesResult)
+                    val quoteEntities = quoteMapper.dataToEntities(quotesResult)
 
                     // Update quotes in database
-                    externalScope.launch(coroutineContext) {
+                    appScope.launch {
                         quoteEntities.forEach {
                             stockDatabase.quoteDao().update(it)
                         }
@@ -243,13 +222,13 @@ class YahooFinanceRepository @Inject constructor(
                 }
                 else -> {
                     hasFetchFailed = true
-                    emit(Resource.Error<List<ChartWithQuote>>())
+                    emit(Resource.Error())
                 }
             }
 
             delay(interval)
         } while (!hasFetchFailed && tradeable)
-    }.flowOn(coroutineContext)
+    }
 
     private fun mapChart(chart: Chart, quotes: List<Quote>): ChartWithQuote? {
         val quote = quotes.find { it.symbol == chart.symbol }
@@ -258,10 +237,10 @@ class YahooFinanceRepository @Inject constructor(
         }
     }
 
-    private fun mapChart(chart: Resource<Charts>): Chart? {
+    private suspend fun mapChart(chart: Resource<Charts>): Chart? {
         return when (chart) {
             is Resource.Success -> {
-                return ChartMapper.dataToEntity(chart.data!!)
+                return chartMapper.dataToEntity(chart.data!!)
             }
             else -> null
         }

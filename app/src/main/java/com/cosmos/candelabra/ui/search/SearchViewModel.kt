@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.transform
@@ -20,7 +19,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    private val yahooFinanceRepository: YahooFinanceRepository
+    private val yahooFinanceRepository: YahooFinanceRepository,
+    private val searchMapper: SearchMapper
 ) : ViewModel() {
 
     private val _query: MutableStateFlow<String?> = MutableStateFlow(null)
@@ -32,7 +32,7 @@ class SearchViewModel @Inject constructor(
         }
     }.map {
         when (it) {
-            is Resource.Success -> Resource.Success(SearchMapper.dataToEntities(it.data!!))
+            is Resource.Success -> Resource.Success(searchMapper.dataToEntities(it.data!!))
             is Resource.Loading -> Resource.Loading()
             is Resource.Error -> Resource.Error(it.message, it.code)
         }

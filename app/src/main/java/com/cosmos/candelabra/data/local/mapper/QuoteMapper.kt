@@ -2,11 +2,18 @@ package com.cosmos.candelabra.data.local.mapper
 
 import com.cosmos.candelabra.data.model.db.Quote
 import com.cosmos.candelabra.data.remote.api.yahoofinance.model.QuoteResult
+import com.cosmos.candelabra.di.DispatchersModule.DefaultDispatcher
+import kotlinx.coroutines.CoroutineDispatcher
+import javax.inject.Inject
+import javax.inject.Singleton
 
-object QuoteMapper {
+@Singleton
+class QuoteMapper @Inject constructor(
+    @DefaultDispatcher defaultDispatcher: CoroutineDispatcher
+) : Mapper<QuoteResult, Quote>(defaultDispatcher) {
 
-    fun dataToEntity(data: QuoteResult): Quote {
-        return with(data) {
+    override suspend fun toEntity(from: QuoteResult): Quote {
+        return with(from) {
             Quote(
                 symbol,
                 shortName,
@@ -27,12 +34,6 @@ object QuoteMapper {
                 trailingAnnualDividendRate,
                 dividendDate?.times(1000)
             )
-        }
-    }
-
-    fun dataToEntities(data: List<QuoteResult>): List<Quote> {
-        return data.map {
-            dataToEntity(it)
         }
     }
 }
