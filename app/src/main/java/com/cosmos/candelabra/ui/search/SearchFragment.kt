@@ -20,6 +20,7 @@ import com.cosmos.candelabra.data.model.SearchItem
 import com.cosmos.candelabra.databinding.FragmentSearchBinding
 import com.cosmos.candelabra.ui.base.BaseFragment
 import com.cosmos.candelabra.ui.quotedetails.QuoteDetailsFragmentDirections
+import com.cosmos.candelabra.util.extension.showSoftKeyboard
 import com.cosmos.candelabra.util.extension.themeColor
 import com.google.android.material.transition.MaterialContainerTransform
 import com.google.android.material.transition.MaterialElevationScale
@@ -56,6 +57,11 @@ class SearchFragment : BaseFragment() {
         bindViewModel()
 
         binding.infoRetry.setActionClickListener { viewModel.forceRefresh() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        binding.searchInput.showSoftKeyboard()
     }
 
     private fun initAnimations() {
