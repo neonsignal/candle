@@ -1,9 +1,7 @@
 package com.cosmos.candelabra.ui.quotedetails
 
 import android.content.Context
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.cosmos.candelabra.R
 import com.cosmos.candelabra.data.model.Chart
@@ -13,20 +11,25 @@ import com.cosmos.candelabra.data.model.Resource
 import com.cosmos.candelabra.data.model.db.Quote
 import com.cosmos.candelabra.data.repository.StockRepository
 import com.cosmos.candelabra.data.repository.YahooFinanceRepository
+import com.cosmos.candelabra.di.DispatchersModule.DefaultDispatcher
 import com.cosmos.candelabra.util.CurrencyUtil
 import com.cosmos.candelabra.util.extension.format
 import com.cosmos.candelabra.util.extension.formatBigNumbers
 import com.cosmos.candelabra.util.extension.formatDate
+import com.cosmos.candelabra.util.extension.latest
 import com.cosmos.candelabra.util.extension.updateValue
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combineTransform
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.launch
@@ -36,29 +39,47 @@ import javax.inject.Inject
 class QuoteDetailsViewModel @Inject constructor(
     @ApplicationContext applicationContext: Context,
     private val stockRepository: StockRepository,
-    private val yahooFinanceRepository: YahooFinanceRepository
+    private val yahooFinanceRepository: YahooFinanceRepository,
+    @DefaultDispatcher defaultDispatcher: CoroutineDispatcher
+
 ) : ViewModel() {
+
+    private var fetchQuoteJob: Job? = null
+    private var fetchChartJob: Job? = null
 
     private val _symbol: MutableStateFlow<String?> = MutableStateFlow(null)
 
     private val _interval: MutableStateFlow<Long> = MutableStateFlow(DEFAULT_INTERVAL)
-    val interval: StateFlow<Long> get() = _interval
+    val interval: StateFlow<Long>
+        get() = _interval.asStateFlow()
 
     private val _chartPeriod: MutableStateFlow<ChartPeriod> = MutableStateFlow(DEFAULT_PERIOD)
-    val chartPeriod: StateFlow<ChartPeriod> get() = _chartPeriod
+    val chartPeriod: StateFlow<ChartPeriod>
+        get() = _chartPeriod.asStateFlow()
 
-    private val _quote: MutableStateFlow<Quote?> = MutableStateFlow(null)
-    val quote: StateFlow<Quote?> get() = _quote
+    private val _cachedQuote: MutableStateFlow<Quote?> = MutableStateFlow(null)
 
-    val isInWatchlist: LiveData<Boolean> = _symbol.transform { _symbol ->
-        _symbol?.let { symbol ->
-            stockRepository.getAllQuotes().map { quotes ->
-                emit(quotes.any { it.symbol.equals(symbol, true) })
-            }.collect()
-        }
-    }.asLiveData()
+    private val _quote: MutableStateFlow<Resource<Quote>> = MutableStateFlow(Resource.Loading())
+    val quote: StateFlow<Resource<Quote>>
+        get() = _quote.asStateFlow()
 
-    val details: Flow<List<QuoteDetail>> = _quote.transform { quote ->
+    private val _chart: MutableStateFlow<Resource<Chart>> = MutableStateFlow(Resource.Loading())
+    val chart: StateFlow<Resource<Chart>>
+        get() = _chart.asStateFlow()
+
+    private val quotes: Flow<List<Quote>> = stockRepository.getAllQuotes()
+
+    val isInWatchlist: SharedFlow<Boolean> = combineTransform(_symbol, quotes) { symbol, quotes ->
+        symbol?.let { emit(quotes.any { it.symbol.equals(symbol, true) }) }
+    }.flowOn(
+        defaultDispatcher
+    ).shareIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        1
+    )
+
+    val details: Flow<List<QuoteDetail>> = _cachedQuote.transform { quote ->
         quote?.run {
             val details = mutableListOf<QuoteDetail>()
 
@@ -145,34 +166,45 @@ class QuoteDetailsViewModel @Inject constructor(
 
             emit(details)
         }
-    }.shareIn(viewModelScope, SharingStarted.WhileSubscribed(), 1)
+    }.flowOn(
+        defaultDispatcher
+    ).shareIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5000),
+        1
+    )
 
     fun fetchQuoteInRealTime(
         symbol: String? = _symbol.value,
         interval: Long? = _interval.value
-    ): Flow<Resource<Quote>> {
+    ) {
+        fetchQuoteJob?.cancel()
         if (symbol != null && interval != null) {
-            return yahooFinanceRepository.getQuoteInRealTime(
-                symbol,
-                interval
-            )
+            fetchQuoteJob = viewModelScope.launch {
+                yahooFinanceRepository.getQuoteInRealTime(symbol, interval).collect {
+                    _quote.value = it
+                }
+            }
+        } else {
+            _quote.value = Resource.Error()
         }
-        return flow { emit(Resource.Error()) }
     }
 
     fun fetchChartInRealTime(
         symbol: String? = _symbol.value,
         chartPeriod: ChartPeriod = _chartPeriod.value,
         interval: Long = _interval.value,
-    ): Flow<Resource<Chart>> {
+    ) {
+        fetchChartJob?.cancel()
         if (symbol != null) {
-            return yahooFinanceRepository.getChartInRealTime(
-                symbol,
-                chartPeriod,
-                interval
-            )
+            fetchChartJob = viewModelScope.launch {
+                yahooFinanceRepository.getChartInRealTime(symbol, chartPeriod, interval).collect {
+                    _chart.value = it
+                }
+            }
+        } else {
+            _chart.value = Resource.Error()
         }
-        return flow { emit(Resource.Error()) }
     }
 
     fun setSymbol(symbol: String) {
@@ -184,15 +216,15 @@ class QuoteDetailsViewModel @Inject constructor(
     }
 
     fun setQuote(quote: Quote) {
-        _quote.updateValue(quote)
+        _cachedQuote.updateValue(quote)
     }
 
     fun toggleQuote() {
         viewModelScope.launch {
-            if (isInWatchlist.value == true) {
+            if (isInWatchlist.latest == true) {
                 _symbol.value?.let { stockRepository.deleteQuote(it) }
             } else {
-                _quote.value?.let { stockRepository.insertQuote(it) }
+                _cachedQuote.value?.let { stockRepository.insertQuote(it) }
             }
         }
     }

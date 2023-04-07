@@ -21,6 +21,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import java.util.Collections
@@ -29,6 +30,7 @@ import javax.inject.Singleton
 
 @Singleton
 class YahooFinanceRepository @Inject constructor(
+    private val preferencesRepository: PreferencesRepository,
     private val yahooFinanceApi: YahooFinanceApi,
     private val stockDatabase: StockDatabase,
     private val quoteMapper: QuoteMapper,
@@ -49,8 +51,9 @@ class YahooFinanceRepository @Inject constructor(
         symbol: String,
         interval: Long
     ): Flow<Resource<Quote>> = flow {
+        var tradeable = false
+
         do {
-            var tradeable = false
             val result = getQuoteSync(symbol)
 
             when (result) {
@@ -69,6 +72,7 @@ class YahooFinanceRepository @Inject constructor(
                     // Check if at least one quote is tradeable (i.e. market is open)
                     tradeable = (quotesResult.marketState == MarketState.REGULAR.value)
                 }
+
                 is Resource.Loading -> emit(Resource.Loading())
                 is Resource.Error -> {
                     emit(Resource.Error(result.message, result.code))
@@ -81,7 +85,8 @@ class YahooFinanceRepository @Inject constructor(
 
     fun getQuotesInRealTime(
         quotes: List<Quote>,
-        interval: Long
+        interval: Long,
+        immediate: Boolean = true
     ): Flow<Resource<List<Quote>>> = flow {
         val symbols = quotes.map { it.symbol }
 
@@ -90,8 +95,20 @@ class YahooFinanceRepository @Inject constructor(
             return@flow
         }
 
+        var tradeable = false
+        var isImmediate = immediate
+        var checkTime = true
+
         do {
-            var tradeable = false
+            val proceed = shouldProceed(isImmediate, interval, checkTime) {
+                preferencesRepository.getQuotesLastRefresh().first()
+            }
+
+            if (!proceed) {
+                isImmediate = false
+                checkTime = false
+            }
+
             val result = getQuotesSync(symbols)
 
             when (result) {
@@ -107,11 +124,16 @@ class YahooFinanceRepository @Inject constructor(
 
                     emit(Resource.Success(data))
 
+                    appScope.launch {
+                        preferencesRepository.setQuotesLastRefresh(System.currentTimeMillis())
+                    }
+
                     // Check if at least one quote is tradeable (i.e. market is open)
-                    tradeable = quotesResult.find {
+                    tradeable = quotesResult.any {
                         it.marketState == MarketState.REGULAR.value
-                    } != null
+                    }
                 }
+
                 is Resource.Loading -> emit(Resource.Loading())
                 is Resource.Error -> {
                     emit(Resource.Error(result.message, result.code))
@@ -133,8 +155,9 @@ class YahooFinanceRepository @Inject constructor(
         chartPeriod: ChartPeriod,
         interval: Long
     ): Flow<Resource<Chart>> = flow {
+        var tradeable = false
+
         do {
-            var tradeable = false
             val result = getChartSync(symbol, chartPeriod)
 
             when (result) {
@@ -151,6 +174,7 @@ class YahooFinanceRepository @Inject constructor(
                     tradeable = result.data.chart.result.first().meta.currentTradingPeriod.regular
                         .inPeriod
                 }
+
                 is Resource.Loading -> emit(Resource.Loading())
                 is Resource.Error -> {
                     emit(Resource.Error(result.message, result.code))
@@ -164,7 +188,8 @@ class YahooFinanceRepository @Inject constructor(
     fun getChartsInRealTime(
         charts: List<ChartWithQuote>,
         chartPeriod: ChartPeriod,
-        interval: Long
+        interval: Long,
+        immediate: Boolean = true
     ): Flow<Resource<List<ChartWithQuote>>> = flow {
         val symbols = charts.map { it.chart.symbol }
 
@@ -173,8 +198,22 @@ class YahooFinanceRepository @Inject constructor(
             return@flow
         }
 
+        val apiScope = CoroutineScope(SupervisorJob())
+
+        var hasFetchFailed = false
+        var tradeable = false
+        var isImmediate = immediate
+        var checkTime = true
+
         do {
-            val apiScope = CoroutineScope(SupervisorJob())
+            val proceed = shouldProceed(isImmediate, interval, checkTime) {
+                preferencesRepository.getChartsLastRefresh().first()
+            }
+
+            if (!proceed) {
+                isImmediate = false
+                checkTime = false
+            }
 
             // Fetch data for all quotes
             val quotesDataAsync = apiScope.async { getQuotesSync(symbols) }
@@ -189,9 +228,6 @@ class YahooFinanceRepository @Inject constructor(
 
             val quotesData = quotesDataAsync.await()
             val chartsData = chartsDataAsync.awaitAll().filterNotNull()
-
-            var hasFetchFailed = false
-            var tradeable = false
 
             when (quotesData) {
                 is Resource.Success -> {
@@ -216,10 +252,15 @@ class YahooFinanceRepository @Inject constructor(
                     val newCharts = newChartsAsync.awaitAll().filterNotNull()
                     emit(Resource.Success(newCharts))
 
-                    tradeable = quotesResult.find {
+                    appScope.launch {
+                        preferencesRepository.setChartsLastRefresh(System.currentTimeMillis())
+                    }
+
+                    tradeable = quotesResult.any {
                         it.marketState == MarketState.REGULAR.value
-                    } != null
+                    }
                 }
+
                 else -> {
                     hasFetchFailed = true
                     emit(Resource.Error())
@@ -242,8 +283,26 @@ class YahooFinanceRepository @Inject constructor(
             is Resource.Success -> {
                 return chartMapper.dataToEntity(chart.data!!)
             }
+
             else -> null
         }
+    }
+
+    private suspend fun shouldProceed(
+        immediate: Boolean,
+        interval: Long,
+        checkTime: Boolean,
+        lastRefresh: suspend () -> Long
+    ): Boolean {
+        if (immediate || !checkTime) return true
+
+        val currentTime = System.currentTimeMillis()
+        val nextRefreshTime = lastRefresh() + interval
+
+        val timeUntilNextRefresh = nextRefreshTime - currentTime
+        delay(timeUntilNextRefresh)
+
+        return false
     }
 
     fun search(query: String): Flow<Resource<Search>> {

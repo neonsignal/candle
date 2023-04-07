@@ -1,45 +1,71 @@
 package com.cosmos.candelabra.ui.overview
 
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
-import com.cosmos.candelabra.data.local.StockDatabase
 import com.cosmos.candelabra.data.model.Resource
 import com.cosmos.candelabra.data.model.db.Quote
+import com.cosmos.candelabra.data.repository.StockRepository
 import com.cosmos.candelabra.data.repository.YahooFinanceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class OverviewViewModel @Inject constructor(
-    stockDatabase: StockDatabase,
+    stockRepository: StockRepository,
     private val yahooFinanceRepository: YahooFinanceRepository
 ) : ViewModel() {
 
-    private val _coroutineContext = viewModelScope.coroutineContext + Dispatchers.IO
+    private var fetchJob: Job? = null
 
-    val userQuotes: LiveData<List<Quote>> = stockDatabase
-        .quoteDao()
+    val userQuotes: Flow<List<Quote>> = stockRepository
         .getAllQuotes()
         .distinctUntilChangedBy { it.size } // Send updates only when a quote is added or removed
-        .asLiveData(_coroutineContext)
+        .shareIn(viewModelScope, SharingStarted.Lazily, 1)
+
+    private val _quotes: MutableStateFlow<Resource<List<Quote>>> =
+        MutableStateFlow(Resource.Loading())
+    val quotes: StateFlow<Resource<List<Quote>>>
+        get() =  _quotes.asStateFlow()
+
+    private var currentQuotes: List<Quote>? = null
+    private var currentInterval: Long? = null
 
     fun fetchQuotesInRealTime(
-        quotes: List<Quote>? = userQuotes.value,
-        interval: Long = DEFAULT_INTERVAL
-    ): Flow<Resource<List<Quote>>> {
-        quotes?.let { _quotes ->
-            return yahooFinanceRepository.getQuotesInRealTime(
-                _quotes,
-                interval
-            )
+        quotes: List<Quote>? = currentQuotes,
+        interval: Long = DEFAULT_INTERVAL,
+        forceRefresh: Boolean = false
+    ) {
+        fetchJob?.cancel()
+
+        val immediate = forceRefresh || !(currentQuotes == quotes && currentInterval == interval)
+
+        quotes?.let {
+            currentQuotes = it
+            currentInterval = interval
+
+            fetchJob = viewModelScope.launch {
+                yahooFinanceRepository
+                    .getQuotesInRealTime(it, interval, immediate)
+                    .collect { quoteList ->
+                        _quotes.value = quoteList
+                    }
+            }
+        } ?: run {
+            _quotes.value = Resource.Error()
         }
-        return flow { emit(Resource.Error()) }
+    }
+
+    fun stopFetching() {
+        fetchJob?.cancel()
     }
 
     companion object {
