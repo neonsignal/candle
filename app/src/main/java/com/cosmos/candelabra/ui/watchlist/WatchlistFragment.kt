@@ -21,6 +21,7 @@ import com.cosmos.candelabra.util.extension.launchRepeat
 import com.google.android.material.transition.MaterialElevationScale
 import com.google.android.material.transition.MaterialFadeThrough
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -59,7 +60,7 @@ class WatchlistFragment : BaseFragment() {
         initRecyclerView()
         bindViewModel()
 
-        binding.infoRetry.setActionClickListener { fetchChartsInRealTime(forceRefresh = true) }
+        binding.infoRetry.setActionClickListener { fetchChartsInRealTime() }
     }
 
     private fun initToolbar() {
@@ -79,11 +80,7 @@ class WatchlistFragment : BaseFragment() {
     private fun bindViewModel() {
         launchRepeat(Lifecycle.State.STARTED) {
             launch {
-                viewModel.userCharts.collect { chartsWithQuotes ->
-                    watchlistAdapter.submitList(chartsWithQuotes) {
-                        fetchChartsInRealTime(chartsWithQuotes)
-                    }
-                }
+                viewModel.userCharts.collect()
             }
 
             launch {
@@ -92,21 +89,14 @@ class WatchlistFragment : BaseFragment() {
         }
     }
 
-    private fun fetchChartsInRealTime(
-        charts: List<ChartWithQuote>? = null,
-        forceRefresh: Boolean = false
-    ) {
-        charts?.let {
-            viewModel.fetchChartsInRealTime(it, forceRefresh = forceRefresh)
-        } ?: run {
-            viewModel.fetchChartsInRealTime(forceRefresh = forceRefresh)
-        }
+    private fun fetchChartsInRealTime(forceRefresh: Boolean = true) {
+        viewModel.fetchChartsInRealTime(forceRefresh = forceRefresh)
     }
 
     private fun updateCharts(charts: Resource<List<ChartWithQuote>>) {
         when (charts) {
             is Resource.Success -> {
-                watchlistAdapter.updateList(charts.data!!)
+                watchlistAdapter.submitList(charts.data!!)
             }
 
             is Resource.Loading -> {
@@ -140,7 +130,6 @@ class WatchlistFragment : BaseFragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        viewModel.stopFetching()
         _binding = null
     }
 }

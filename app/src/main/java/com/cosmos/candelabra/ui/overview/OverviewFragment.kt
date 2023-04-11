@@ -20,6 +20,7 @@ import com.cosmos.candelabra.util.extension.launchRepeat
 import com.google.android.material.transition.MaterialElevationScale
 import com.google.android.material.transition.MaterialFadeThrough
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -58,7 +59,7 @@ class OverviewFragment : BaseFragment() {
         initRecyclerView()
         bindViewModel()
 
-        binding.infoRetry.setActionClickListener { fetchQuotesInRealTime(forceRefresh = true) }
+        binding.infoRetry.setActionClickListener { fetchQuotesInRealTime() }
     }
 
     private fun initToolbar() {
@@ -78,11 +79,7 @@ class OverviewFragment : BaseFragment() {
     private fun bindViewModel() {
         launchRepeat(Lifecycle.State.STARTED) {
             launch {
-                viewModel.userQuotes.collect { userQuotes ->
-                    overviewAdapter.submitList(userQuotes) {
-                        fetchQuotesInRealTime(userQuotes)
-                    }
-                }
+                viewModel.userQuotes.collect()
             }
 
             launch {
@@ -91,12 +88,8 @@ class OverviewFragment : BaseFragment() {
         }
     }
 
-    private fun fetchQuotesInRealTime(quotes: List<Quote>? = null, forceRefresh: Boolean = false) {
-        quotes?.let {
-            viewModel.fetchQuotesInRealTime(it, forceRefresh = forceRefresh)
-        } ?: run {
-            viewModel.fetchQuotesInRealTime(forceRefresh = forceRefresh)
-        }
+    private fun fetchQuotesInRealTime(forceRefresh: Boolean = true) {
+        viewModel.fetchQuotesInRealTime(forceRefresh = forceRefresh)
     }
 
     private fun updateQuotes(quotes: Resource<List<Quote>>) {
@@ -108,7 +101,7 @@ class OverviewFragment : BaseFragment() {
                 // TODO
             }
             is Resource.Success -> {
-                overviewAdapter.updateList(quotes.data!!)
+                overviewAdapter.submitList(quotes.data!!)
             }
         }
     }
@@ -134,7 +127,6 @@ class OverviewFragment : BaseFragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        viewModel.stopFetching()
         _binding = null
     }
 }

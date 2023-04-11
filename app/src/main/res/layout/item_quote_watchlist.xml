@@ -73,6 +73,7 @@
                 app:layout_constraintEnd_toEndOf="@id/chart_prices"
                 app:layout_constraintTop_toTopOf="@id/chart_prices"
                 app:layout_constraintBottom_toBottomOf="@id/chart_prices"
+                android:visibility="gone"
                 android:text="@string/chart_no_data"/>
 
             <com.robinhood.ticker.TickerView

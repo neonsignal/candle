@@ -38,19 +38,6 @@ class OverviewAdapter(
         }
     }
 
-    fun updateList(quotes: List<Quote>) {
-        val newList = mutableListOf(*currentList.toTypedArray())
-
-        quotes.forEach { newQuote ->
-            val oldQuoteIndex = newList.indexOfFirst { it.symbol == newQuote.symbol }
-            if (oldQuoteIndex != -1) {
-                newList[oldQuoteIndex] = newQuote
-            }
-        }
-
-        submitList(newList)
-    }
-
     inner class ViewHolder(
         private val binding: ItemQuoteOverviewBinding
     ) : RecyclerView.ViewHolder(binding.root) {

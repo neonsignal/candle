@@ -43,19 +43,6 @@ class WatchlistAdapter(
         }
     }
 
-    fun updateList(charts: List<ChartWithQuote>) {
-        val newList = mutableListOf(*currentList.toTypedArray())
-
-        charts.forEach { newChart ->
-            val oldChartIndex = newList.indexOfFirst { it.chart.symbol == newChart.chart.symbol }
-            if (oldChartIndex != -1) {
-                newList[oldChartIndex] = newChart
-            }
-        }
-
-        submitList(newList)
-    }
-
     inner class ViewHolder(
         private val binding: ItemQuoteWatchlistBinding
     ) : RecyclerView.ViewHolder(binding.root) {

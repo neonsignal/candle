@@ -84,12 +84,10 @@ class YahooFinanceRepository @Inject constructor(
     }
 
     fun getQuotesInRealTime(
-        quotes: List<Quote>,
+        symbols: List<String>,
         interval: Long,
         immediate: Boolean = true
     ): Flow<Resource<List<Quote>>> = flow {
-        val symbols = quotes.map { it.symbol }
-
         if (symbols.isEmpty()) {
             emit(Resource.Success(emptyList()))
             return@flow
@@ -186,13 +184,11 @@ class YahooFinanceRepository @Inject constructor(
     }
 
     fun getChartsInRealTime(
-        charts: List<ChartWithQuote>,
+        symbols: List<String>,
         chartPeriod: ChartPeriod,
         interval: Long,
         immediate: Boolean = true
     ): Flow<Resource<List<ChartWithQuote>>> = flow {
-        val symbols = charts.map { it.chart.symbol }
-
         if (symbols.isEmpty()) {
             emit(Resource.Success(emptyList()))
             return@flow
@@ -219,9 +215,9 @@ class YahooFinanceRepository @Inject constructor(
             val quotesDataAsync = apiScope.async { getQuotesSync(symbols) }
 
             // Fetch chart data for each quote
-            val chartsDataAsync = charts.map {
+            val chartsDataAsync = symbols.map { symbol ->
                 apiScope.async {
-                    val chart = getChartSync(it.chart.symbol, chartPeriod)
+                    val chart = getChartSync(symbol, chartPeriod)
                     mapChart(chart)
                 }
             }
