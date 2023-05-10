@@ -1,0 +1,6 @@
+Changed
+- Improved performances
+- Various UI improvements
+
+Fixed
+- Quote API
