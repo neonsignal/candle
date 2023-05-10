@@ -10,6 +10,7 @@ import com.cosmos.candelabra.data.model.MarketState
 import com.cosmos.candelabra.data.model.Resource
 import com.cosmos.candelabra.data.model.db.Quote
 import com.cosmos.candelabra.data.remote.api.yahoofinance.YahooFinanceApi
+import com.cosmos.candelabra.data.remote.api.yahoofinance.YahooInitializer
 import com.cosmos.candelabra.data.remote.api.yahoofinance.model.Charts
 import com.cosmos.candelabra.data.remote.api.yahoofinance.model.Quotes
 import com.cosmos.candelabra.data.remote.api.yahoofinance.model.Search
@@ -29,20 +30,30 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
+@Suppress("TooManyFunctions", "LongParameterList")
 class YahooFinanceRepository @Inject constructor(
     private val preferencesRepository: PreferencesRepository,
     private val yahooFinanceApi: YahooFinanceApi,
+    private val yahooInitializer: YahooInitializer,
     private val stockDatabase: StockDatabase,
     private val quoteMapper: QuoteMapper,
     private val chartMapper: ChartMapper,
     @ApplicationScope private val appScope: CoroutineScope
 ) : BaseRepository() {
 
+    private suspend fun initializeIfNecessary() {
+        if (!yahooInitializer.isInitialized) {
+            yahooInitializer.init()
+        }
+    }
+
     private suspend fun getQuoteSync(symbol: String): Resource<Quotes> {
         return getQuotesSync(Collections.singletonList(symbol))
     }
 
     private suspend fun getQuotesSync(symbols: List<String>): Resource<Quotes> {
+        initializeIfNecessary()
+
         val symbolsQuery = symbols.joinToString(",")
         return safeApiCallSync { yahooFinanceApi.getQuotes(symbolsQuery) }
     }

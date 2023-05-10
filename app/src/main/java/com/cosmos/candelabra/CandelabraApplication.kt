@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
 import com.cosmos.candelabra.data.repository.PreferencesRepository
 import com.cosmos.candelabra.data.repository.StockRepository
+import com.cosmos.candelabra.data.repository.YahooFinanceRepository
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -17,6 +18,9 @@ class CandelabraApplication : Application() {
 
     @Inject
     lateinit var stockRepository: StockRepository
+
+    @Inject
+    lateinit var yahooFinanceRepository: YahooFinanceRepository
 
     override fun onCreate() {
         super.onCreate()
