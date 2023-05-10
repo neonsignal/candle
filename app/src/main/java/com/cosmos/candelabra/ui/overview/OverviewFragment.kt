@@ -16,6 +16,7 @@ import com.cosmos.candelabra.data.model.db.Quote
 import com.cosmos.candelabra.databinding.FragmentOverviewBinding
 import com.cosmos.candelabra.ui.base.BaseFragment
 import com.cosmos.candelabra.ui.quotedetails.QuoteDetailsFragmentDirections
+import com.cosmos.candelabra.util.extension.latest
 import com.cosmos.candelabra.util.extension.launchRepeat
 import com.google.android.material.transition.MaterialElevationScale
 import com.google.android.material.transition.MaterialFadeThrough
@@ -96,6 +97,7 @@ class OverviewFragment : BaseFragment() {
         when (quotes) {
             is Resource.Error -> {
                 binding.infoRetry.show()
+                viewModel.userQuotes.latest?.let { overviewAdapter.submitList(it) }
             }
             is Resource.Loading -> {
                 // TODO

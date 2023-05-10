@@ -17,6 +17,7 @@ import com.cosmos.candelabra.data.model.db.Quote
 import com.cosmos.candelabra.databinding.FragmentWatchlistBinding
 import com.cosmos.candelabra.ui.base.BaseFragment
 import com.cosmos.candelabra.ui.quotedetails.QuoteDetailsFragmentDirections
+import com.cosmos.candelabra.util.extension.latest
 import com.cosmos.candelabra.util.extension.launchRepeat
 import com.google.android.material.transition.MaterialElevationScale
 import com.google.android.material.transition.MaterialFadeThrough
@@ -105,6 +106,7 @@ class WatchlistFragment : BaseFragment() {
 
             is Resource.Error -> {
                 binding.infoRetry.show()
+                viewModel.userCharts.latest?.let { watchlistAdapter.submitList(it) }
             }
         }
     }
