@@ -11,8 +11,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.asLiveData
-import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import com.cosmos.candelabra.R
@@ -28,6 +27,7 @@ import com.cosmos.candelabra.util.DateAxisFormatter
 import com.cosmos.candelabra.util.extension.formatChange
 import com.cosmos.candelabra.util.extension.formatChangePercent
 import com.cosmos.candelabra.util.extension.isPortrait
+import com.cosmos.candelabra.util.extension.launchRepeat
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
@@ -35,9 +35,9 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.transition.MaterialContainerTransform
 import com.robinhood.ticker.TickerUtils
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class QuoteDetailsFragment : BaseFragment() {
@@ -48,9 +48,6 @@ class QuoteDetailsFragment : BaseFragment() {
     private val args: QuoteDetailsFragmentArgs by navArgs()
 
     private val viewModel: QuoteDetailsViewModel by viewModels()
-
-    private var fetchQuoteJob: Job? = null
-    private var fetchChartJob: Job? = null
 
     private lateinit var quoteDetailsAdapter: QuoteDetailsAdapter
 
@@ -227,26 +224,35 @@ class QuoteDetailsFragment : BaseFragment() {
     }
 
     private fun bindViewModel() {
-        viewLifecycleOwner.lifecycleScope.launchWhenStarted {
-            combine(viewModel.interval, viewModel.chartPeriod) { interval, period ->
-                binding.chartPrices.run {
-                    fitScreen()
-                    highlightValue(null)
-                }
-                fetchQuoteInRealTime(args.symbol, interval)
-                fetchChartInRealTime(args.symbol, period, interval)
-            }.collect()
-        }
-        viewModel.details.asLiveData().observe(viewLifecycleOwner) {
-            quoteDetailsAdapter.submitList(it)
-        }
-        viewModel.isInWatchlist.observe(viewLifecycleOwner) { inWatchlist ->
-            val icon = if (inWatchlist) {
-                ContextCompat.getDrawable(requireContext(), R.drawable.ic_watchlist_remove)
-            } else {
-                ContextCompat.getDrawable(requireContext(), R.drawable.ic_watchlist_add)
+        launchRepeat(Lifecycle.State.STARTED) {
+            launch {
+                combine(viewModel.interval, viewModel.chartPeriod) { interval, period ->
+                    binding.chartPrices.run {
+                        fitScreen()
+                        highlightValue(null)
+                    }
+                    fetchQuoteInRealTime(args.symbol, interval)
+                    fetchChartInRealTime(args.symbol, period, interval)
+                }.collect()
             }
-            binding.toggleQuote.setImageDrawable(icon)
+
+            launch {
+                viewModel.details.collect { quoteDetails ->
+                    quoteDetailsAdapter.submitList(quoteDetails)
+                }
+            }
+
+            launch {
+                viewModel.isInWatchlist.collect { inWatchlist -> updateWatchlistIcon(inWatchlist) }
+            }
+
+            launch {
+                viewModel.quote.collect { quote -> updateQuote(quote) }
+            }
+
+            launch {
+                viewModel.chart.collect { chart -> updateChart(chart, viewModel.chartPeriod.value) }
+            }
         }
     }
 
@@ -281,17 +287,10 @@ class QuoteDetailsFragment : BaseFragment() {
     }
 
     private fun fetchQuoteInRealTime(symbol: String? = null, interval: Long? = null) {
-        fetchQuoteJob?.cancel()
-        fetchQuoteJob = viewLifecycleOwner.lifecycleScope.launchWhenStarted {
-            if (symbol != null && interval != null) {
-                viewModel.fetchQuoteInRealTime(symbol, interval).collect {
-                    updateQuote(it)
-                }
-            } else {
-                viewModel.fetchQuoteInRealTime().collect {
-                    updateQuote(it)
-                }
-            }
+        if (symbol != null && interval != null) {
+            viewModel.fetchQuoteInRealTime(symbol, interval)
+        } else {
+            viewModel.fetchQuoteInRealTime()
         }
     }
 
@@ -314,17 +313,10 @@ class QuoteDetailsFragment : BaseFragment() {
         chartPeriod: ChartPeriod? = null,
         interval: Long? = null
     ) {
-        fetchChartJob?.cancel()
-        fetchChartJob = viewLifecycleOwner.lifecycleScope.launchWhenStarted {
-            if (symbol != null && chartPeriod != null && interval != null) {
-                viewModel.fetchChartInRealTime(symbol, chartPeriod, interval).collect {
-                    updateChart(it, chartPeriod)
-                }
-            } else {
-                viewModel.fetchChartInRealTime().collect {
-                    updateChart(it, viewModel.chartPeriod.value)
-                }
-            }
+        if (symbol != null && chartPeriod != null && interval != null) {
+            viewModel.fetchChartInRealTime(symbol, chartPeriod, interval)
+        } else {
+            viewModel.fetchChartInRealTime()
         }
     }
 
@@ -340,6 +332,15 @@ class QuoteDetailsFragment : BaseFragment() {
                 binding.infoRetry.show()
             }
         }
+    }
+
+    private fun updateWatchlistIcon(inWatchlist: Boolean) {
+        val icon = if (inWatchlist) {
+            ContextCompat.getDrawable(requireContext(), R.drawable.ic_watchlist_remove)
+        } else {
+            ContextCompat.getDrawable(requireContext(), R.drawable.ic_watchlist_add)
+        }
+        binding.toggleQuote.setImageDrawable(icon)
     }
 
     override fun onDestroyView() {

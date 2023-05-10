@@ -8,10 +8,10 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import coil.size.Scale
-import coil.transform.BlurTransformation
 import com.cosmos.candelabra.R
 import com.cosmos.candelabra.data.model.db.Quote
 import com.cosmos.candelabra.databinding.ItemQuoteOverviewBinding
+import com.cosmos.candelabra.util.BlurTransformation
 import com.cosmos.candelabra.util.CurrencyUtil
 import com.cosmos.candelabra.util.extension.formatChange
 import com.cosmos.candelabra.util.extension.formatChangePercent
@@ -36,19 +36,6 @@ class OverviewAdapter(
         } else {
             holder.update(getItem(position))
         }
-    }
-
-    fun updateList(quotes: List<Quote>) {
-        val newList = mutableListOf(*currentList.toTypedArray())
-
-        quotes.forEach { newQuote ->
-            val oldQuoteIndex = newList.indexOfFirst { it.symbol == newQuote.symbol }
-            if (oldQuoteIndex != -1) {
-                newList[oldQuoteIndex] = newQuote
-            }
-        }
-
-        submitList(newList)
     }
 
     inner class ViewHolder(

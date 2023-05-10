@@ -11,7 +11,7 @@ import retrofit2.http.Query
 
 interface YahooFinanceApi {
 
-    @GET("/v7/finance/quote")
+    @GET("/v6/finance/quote")
     suspend fun getQuotes(@Query("symbols") symbols: String): Quotes
 
     @GET("/v8/finance/chart/{symbols}")

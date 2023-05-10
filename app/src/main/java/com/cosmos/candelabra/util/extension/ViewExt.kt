@@ -1,5 +1,8 @@
 package com.cosmos.candelabra.util.extension
 
+import android.content.Context
+import android.view.View
+import android.view.inputmethod.InputMethodManager
 import androidx.core.content.ContextCompat
 import com.cosmos.candelabra.R
 import com.robinhood.ticker.TickerView
@@ -35,5 +38,13 @@ fun TickerView.formatChangePercent(changePercent: Double) {
             text = context.getString(R.string.quote_change_percent_neg, changePercent)
             textColor = ContextCompat.getColor(context, R.color.white)
         }
+    }
+}
+
+fun View.showSoftKeyboard() {
+    if (requestFocus()) {
+        val inputMethodManager = context.getSystemService(Context.INPUT_METHOD_SERVICE)
+                as InputMethodManager
+        inputMethodManager.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT)
     }
 }

@@ -10,11 +10,11 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import coil.size.Scale
-import coil.transform.BlurTransformation
 import com.cosmos.candelabra.R
 import com.cosmos.candelabra.data.model.ChartWithQuote
 import com.cosmos.candelabra.data.model.db.Quote
 import com.cosmos.candelabra.databinding.ItemQuoteWatchlistBinding
+import com.cosmos.candelabra.util.BlurTransformation
 import com.cosmos.candelabra.util.CurrencyUtil
 import com.cosmos.candelabra.util.extension.formatChangePercent
 import com.github.mikephil.charting.components.LimitLine
@@ -41,19 +41,6 @@ class WatchlistAdapter(
         } else {
             holder.update(getItem(position))
         }
-    }
-
-    fun updateList(charts: List<ChartWithQuote>) {
-        val newList = mutableListOf(*currentList.toTypedArray())
-
-        charts.forEach { newChart ->
-            val oldChartIndex = newList.indexOfFirst { it.chart.symbol == newChart.chart.symbol }
-            if (oldChartIndex != -1) {
-                newList[oldChartIndex] = newChart
-            }
-        }
-
-        submitList(newList)
     }
 
     inner class ViewHolder(

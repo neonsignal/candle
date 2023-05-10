@@ -12,31 +12,34 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filterNot
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
-import kotlinx.coroutines.flow.transform
 import javax.inject.Inject
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    private val yahooFinanceRepository: YahooFinanceRepository
+    private val yahooFinanceRepository: YahooFinanceRepository,
+    private val searchMapper: SearchMapper
 ) : ViewModel() {
 
     private val _query: MutableStateFlow<String?> = MutableStateFlow(null)
     val query: StateFlow<String?> get() = _query
 
-    val items: Flow<Resource<List<SearchItem>>> = _query.transform { query ->
-        if (!query.isNullOrBlank()) {
-            yahooFinanceRepository.search(query).collect { emit(it) }
+    val items: Flow<Resource<List<SearchItem>>> = _query
+        .debounce(300)
+        .filterNot { it.isNullOrBlank() }
+        .flatMapLatest { query -> yahooFinanceRepository.search(query.orEmpty()) }
+        .map {
+            when (it) {
+                is Resource.Success -> Resource.Success(searchMapper.dataToEntities(it.data!!))
+                is Resource.Loading -> Resource.Loading()
+                is Resource.Error -> Resource.Error(it.message, it.code)
+            }
         }
-    }.map {
-        when (it) {
-            is Resource.Success -> Resource.Success(SearchMapper.dataToEntities(it.data!!))
-            is Resource.Loading -> Resource.Loading()
-            is Resource.Error -> Resource.Error(it.message, it.code)
-        }
-    }.shareIn(viewModelScope, SharingStarted.WhileSubscribed(), 1)
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1)
 
     fun setQuery(query: String) {
         _query.updateValue(query)

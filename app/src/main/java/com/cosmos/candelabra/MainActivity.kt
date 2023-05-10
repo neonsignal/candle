@@ -121,14 +121,14 @@ class MainActivity : AppCompatActivity(), NavController.OnDestinationChangedList
             binding.bottomAppBar.performHide()
             binding.bottomAppBar.animate().setListener(object : AnimatorListenerAdapter() {
                 var isCanceled = false
-                override fun onAnimationEnd(animation: Animator?) {
+                override fun onAnimationEnd(animation: Animator) {
                     if (isCanceled) return
 
                     binding.bottomAppBar.visibility = View.GONE
                     binding.fabAdd.visibility = View.INVISIBLE
                 }
 
-                override fun onAnimationCancel(animation: Animator?) {
+                override fun onAnimationCancel(animation: Animator) {
                     isCanceled = true
                 }
             })

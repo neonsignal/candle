@@ -3,12 +3,19 @@ package com.cosmos.candelabra.data.local.mapper
 import com.cosmos.candelabra.data.model.Chart
 import com.cosmos.candelabra.data.remote.api.yahoofinance.model.ChartResult
 import com.cosmos.candelabra.data.remote.api.yahoofinance.model.Charts
+import com.cosmos.candelabra.di.DispatchersModule.DefaultDispatcher
 import com.github.mikephil.charting.data.Entry
+import kotlinx.coroutines.CoroutineDispatcher
+import javax.inject.Inject
+import javax.inject.Singleton
 
-object ChartMapper {
+@Singleton
+class ChartMapper @Inject constructor(
+    @DefaultDispatcher defaultDispatcher: CoroutineDispatcher
+) : Mapper<ChartResult, Chart>(defaultDispatcher) {
 
-    fun dataToEntity(data: ChartResult): Chart {
-        return with(data) {
+    override suspend fun toEntity(from: ChartResult): Chart {
+        return with(from) {
             Chart(
                 meta.symbol,
                 meta.currency,
@@ -19,9 +26,9 @@ object ChartMapper {
         }
     }
 
-    fun dataToEntity(data: Charts): Chart? {
+    suspend fun dataToEntity(data: Charts): Chart? {
         data.chart.result.firstOrNull()?.let {
-            return dataToEntity(it)
+            return toEntity(it)
         }
         return null
     }

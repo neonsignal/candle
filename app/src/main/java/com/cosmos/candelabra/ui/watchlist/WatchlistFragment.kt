@@ -5,8 +5,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.doOnPreDraw
-import androidx.fragment.app.viewModels
-import androidx.lifecycle.lifecycleScope
+import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.FragmentNavigatorExtras
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -17,11 +17,13 @@ import com.cosmos.candelabra.data.model.db.Quote
 import com.cosmos.candelabra.databinding.FragmentWatchlistBinding
 import com.cosmos.candelabra.ui.base.BaseFragment
 import com.cosmos.candelabra.ui.quotedetails.QuoteDetailsFragmentDirections
+import com.cosmos.candelabra.util.extension.latest
+import com.cosmos.candelabra.util.extension.launchRepeat
 import com.google.android.material.transition.MaterialElevationScale
 import com.google.android.material.transition.MaterialFadeThrough
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class WatchlistFragment : BaseFragment() {
@@ -29,9 +31,7 @@ class WatchlistFragment : BaseFragment() {
     private var _binding: FragmentWatchlistBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: WatchlistViewModel by viewModels()
-
-    private var fetchJob: Job? = null
+    private val viewModel: WatchlistViewModel by activityViewModels()
 
     private lateinit var watchlistAdapter: WatchlistAdapter
 
@@ -79,38 +79,34 @@ class WatchlistFragment : BaseFragment() {
     }
 
     private fun bindViewModel() {
-        viewModel.userCharts.observe(viewLifecycleOwner) {
-            watchlistAdapter.submitList(it) {
-                fetchChartsInRealTime(it)
+        launchRepeat(Lifecycle.State.STARTED) {
+            launch {
+                viewModel.userCharts.collect()
+            }
+
+            launch {
+                viewModel.charts.collect { updateCharts(it) }
             }
         }
     }
 
-    private fun fetchChartsInRealTime(charts: List<ChartWithQuote>? = null) {
-        fetchJob?.cancel()
-        fetchJob = viewLifecycleOwner.lifecycleScope.launchWhenStarted {
-            charts?.let { _charts ->
-                viewModel.fetchChartsInRealTime(_charts).collect {
-                    updateCharts(it)
-                }
-            } ?: run {
-                viewModel.fetchChartsInRealTime().collect {
-                    updateCharts(it)
-                }
-            }
-        }
+    private fun fetchChartsInRealTime(forceRefresh: Boolean = true) {
+        viewModel.fetchChartsInRealTime(forceRefresh = forceRefresh)
     }
 
     private fun updateCharts(charts: Resource<List<ChartWithQuote>>) {
         when (charts) {
             is Resource.Success -> {
-                watchlistAdapter.updateList(charts.data!!)
+                watchlistAdapter.submitList(charts.data!!)
             }
+
             is Resource.Loading -> {
                 // TODO
             }
+
             is Resource.Error -> {
                 binding.infoRetry.show()
+                viewModel.userCharts.latest?.let { watchlistAdapter.submitList(it) }
             }
         }
     }

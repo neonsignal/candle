@@ -3,6 +3,7 @@ package com.cosmos.candelabra.data.repository
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import com.cosmos.candelabra.data.model.preferences.DataPreferences
 import com.cosmos.candelabra.data.model.preferences.UiPreferences
 import com.cosmos.candelabra.util.extension.getValue
 import com.cosmos.candelabra.util.extension.setValue
@@ -23,6 +24,52 @@ class PreferencesRepository @Inject constructor(
 
     fun getNightMode(defaultValue: Int = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM): Flow<Int> {
         return preferencesDatastore.getValue(UiPreferences.PreferencesKeys.NIGHT_MODE, defaultValue)
+    }
+
+    //endregion
+
+    //region Data
+
+    suspend fun setQuotesLastRefresh(lastRefresh: Long) {
+        preferencesDatastore.setValue(
+            DataPreferences.PreferenceKeys.QUOTES_LAST_REFRESH,
+            lastRefresh
+        )
+    }
+
+    fun getQuotesLastRefresh(defaultValue: Long = 0): Flow<Long> {
+        return preferencesDatastore.getValue(
+            DataPreferences.PreferenceKeys.QUOTES_LAST_REFRESH,
+            defaultValue
+        )
+    }
+
+    suspend fun setChartLastRefresh(lastRefresh: Long) {
+        preferencesDatastore.setValue(
+            DataPreferences.PreferenceKeys.CHART_LAST_REFRESH,
+            lastRefresh
+        )
+    }
+
+    fun getChartLastRefresh(defaultValue: Long = 0): Flow<Long> {
+        return preferencesDatastore.getValue(
+            DataPreferences.PreferenceKeys.CHART_LAST_REFRESH,
+            defaultValue
+        )
+    }
+
+    suspend fun setChartsLastRefresh(lastRefresh: Long) {
+        preferencesDatastore.setValue(
+            DataPreferences.PreferenceKeys.CHARTS_LAST_REFRESH,
+            lastRefresh
+        )
+    }
+
+    fun getChartsLastRefresh(defaultValue: Long = 0): Flow<Long> {
+        return preferencesDatastore.getValue(
+            DataPreferences.PreferenceKeys.CHARTS_LAST_REFRESH,
+            defaultValue
+        )
     }
 
     //endregion
