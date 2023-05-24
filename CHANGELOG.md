@@ -1,3 +1,8 @@
+# 0.2.2 - 2023/05/24
+
+### Fixed
+- Wrong API endpoint for quotes
+
 # 0.2.1 - 2023/05/24
 
 ### Fixed
