@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import java.util.Collections
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -43,6 +44,7 @@ class YahooFinanceRepository @Inject constructor(
 
     private suspend fun initializeIfNecessary() {
         if (!yahooInitializer.isInitialized) {
+            Timber.d("Yahoo Finance is not initialized")
             yahooInitializer.init()
         }
     }

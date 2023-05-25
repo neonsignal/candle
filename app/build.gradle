@@ -27,6 +27,12 @@ android {
         versionName "0.2.2"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
+            }
+        }
     }
 
     signingConfigs {
@@ -102,6 +108,8 @@ dependencies {
     implementation "com.github.PhilJay:MPAndroidChart:$mpAndroidChart"
 
     implementation "org.jsoup:jsoup:$jsoup"
+
+    implementation "com.jakewharton.timber:timber:$timber"
 
     testImplementation "junit:junit:$jUnit"
 
