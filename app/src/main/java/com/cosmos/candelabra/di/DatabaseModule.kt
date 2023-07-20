@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.cosmos.candelabra.data.local.StockDatabase
+import com.cosmos.candelabra.data.local.dao.CookieDao
 import com.cosmos.candelabra.data.local.dao.QuoteDao
 import dagger.Module
 import dagger.Provides
@@ -34,6 +35,7 @@ object DatabaseModule {
                     }
                 }
             })
+            .addMigrations(StockDatabase.MIGRATION_1_2)
             .build()
         return stockDatabase
     }
@@ -41,4 +43,8 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideQuoteDao(stockDatabase: StockDatabase): QuoteDao = stockDatabase.quoteDao()
+
+    @Provides
+    @Singleton
+    fun provideCookieDao(stockDatabase: StockDatabase): CookieDao = stockDatabase.cookieDao()
 }
