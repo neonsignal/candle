@@ -75,4 +75,5 @@
     <string name="network_retry_action">Retry</string>
 
     <string name="contributor_sguinetti_description">Spanish translation</string>
+    <string name="contributor_austinhuang_description">Simplified Chinese translation</string>
 </resources>
