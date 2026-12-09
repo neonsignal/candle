@@ -20,7 +20,7 @@ android {
     compileSdkVersion 33
 
     defaultConfig {
-        applicationId "com.cosmos.candle"
+        applicationId "com.qb.candle"
         minSdkVersion 23
         targetSdkVersion 33
         versionCode 10
